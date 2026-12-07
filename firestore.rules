@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// QFila — Regras de segurança do Firestore
+// Para aplicar: Console do Firebase > Firestore Database > Regras
+// Apague tudo o que estiver lá, cole este arquivo inteiro e clique em Publicar.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---- LOJAS ----
+    match /lojas/{lojaId} {
+      // Qualquer pessoa pode LER os dados da loja (é o que a tela do
+      // cliente precisa para mostrar nome, tipo e tempo médio).
+      allow read: if true;
+
+      // Só o dono pode CRIAR a loja, e o dono tem que ser ele mesmo.
+      allow create: if request.auth != null
+        && request.auth.uid == lojaId
+        && request.resource.data.donoUid == request.auth.uid
+        && request.resource.data.nome is string
+        && request.resource.data.nome.size() > 0
+        && request.resource.data.nome.size() <= 80
+        && request.resource.data.tempoMedio is int
+        && request.resource.data.tempoMedio >= 1
+        && request.resource.data.tempoMedio <= 240;
+
+      // Só o dono pode ATUALIZAR ou APAGAR a própria loja.
+      allow update, delete: if request.auth != null
+        && request.auth.uid == resource.data.donoUid;
+    }
+
+    // ---- FILA (subcoleção de cada loja) ----
+    match /lojas/{lojaId}/fila/{clienteId} {
+      // Qualquer pessoa pode LER a fila (cliente precisa ver a posição).
+      allow read: if true;
+
+      // Qualquer pessoa pode ENTRAR na fila, mas só com dados válidos:
+      // nome é texto de 1 a 60 caracteres e status nasce como "aguardando".
+      allow create: if request.resource.data.nome is string
+        && request.resource.data.nome.size() >= 1
+        && request.resource.data.nome.size() <= 60
+        && request.resource.data.status == "aguardando"
+        && request.resource.data.entrouEm is timestamp;
+
+      // Só o dono da loja pode ATUALIZAR (chamar, finalizar) ou
+      // APAGAR (pular/remover) um cliente da fila.
+      allow update, delete: if request.auth != null
+        && request.auth.uid == get(/databases/$(database)/documents/lojas/$(lojaId)).data.donoUid;
+    }
+  }
+}

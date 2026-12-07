@@ -1,0 +1,322 @@
+/* QFila — css/style.css — Tema escuro Preto + Roxo/Índigo */
+
+:root {
+  --bg: #09090b;
+  --panel: #111116;
+  --panel-2: #18181f;
+  --border: #26262e;
+  --text: #fafafa;
+  --muted: #a1a1aa;
+  --indigo: #6366f1;
+  --violet: #8b5cf6;
+  --green: #22c55e;
+  --amber: #f59e0b;
+  --red: #ef4444;
+  --radius: 14px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+a { color: var(--indigo); }
+a:hover { color: var(--violet); }
+
+/* ---------- Layout ---------- */
+.container { max-width: 880px; margin: 0 auto; padding: 16px; }
+.container.narrow { max-width: 560px; }
+
+header.topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0 8px;
+}
+header.topo .logo { flex-shrink: 0; }
+header.topo h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.5px; }
+header.topo h1 span { color: var(--indigo); }
+header.topo p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin: 16px 0;
+}
+.card h2 { margin: 0 0 6px; font-size: 1.2rem; }
+.card h3 { margin: 0 0 10px; font-size: 1.05rem; }
+.card p.desc { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; }
+
+.muted { color: var(--muted); }
+.small { font-size: 0.85rem; }
+.center { text-align: center; }
+.hidden { display: none !important; }
+
+.rodape {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+  padding: 18px 0 28px;
+}
+
+/* ---------- Formulários ---------- */
+label { display: block; font-size: 0.9rem; font-weight: 600; margin: 12px 0 5px; }
+input, select {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 1rem;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); }
+input::placeholder { color: #71717a; }
+
+/* ---------- Botões ---------- */
+button {
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 18px;
+  transition: filter 0.15s, transform 0.05s;
+}
+button:active { transform: scale(0.98); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  color: #fff;
+  width: 100%;
+  margin-top: 14px;
+}
+.btn-primary:hover { filter: brightness(1.1); }
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-danger {
+  background: transparent;
+  border: 1px solid var(--red);
+  color: var(--red);
+  padding: 8px 12px;
+  font-size: 0.88rem;
+}
+.btn-small {
+  padding: 8px 12px;
+  font-size: 0.88rem;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.btn-row button { flex: 1; min-width: 130px; }
+
+.link-btn {
+  background: none;
+  border: none;
+  color: var(--indigo);
+  padding: 6px 0;
+  font-size: 0.92rem;
+  text-decoration: underline;
+}
+
+/* ---------- Alertas / mensagens ---------- */
+.erro {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.5);
+  color: #fca5a5;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.aviso {
+  background: rgba(245, 158, 11, 0.12);
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  color: #fcd34d;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+.ok {
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.5);
+  color: #86efac;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 10px 0;
+  font-size: 0.92rem;
+}
+
+/* ---------- Painel do dono ---------- */
+.stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+.stat {
+  flex: 1;
+  min-width: 110px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+.stat strong { display: block; font-size: 1.7rem; line-height: 1.1; }
+.stat span { color: var(--muted); font-size: 0.85rem; }
+
+.chamado-agora {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(139, 92, 246, 0.25));
+  border: 1px solid var(--indigo);
+  border-radius: var(--radius);
+  padding: 18px;
+  text-align: center;
+  margin: 12px 0;
+}
+.chamado-agora strong { font-size: 1.6rem; display: block; }
+
+.link-box {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.link-box input { flex: 1; min-width: 200px; font-size: 0.9rem; }
+.link-box button { width: auto; margin: 0; }
+
+/* ---------- Fila ---------- */
+.fila { list-style: none; margin: 0; padding: 0; }
+.fila li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.fila .posicao {
+  background: var(--indigo);
+  color: #fff;
+  font-weight: 800;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.fila .info { flex: 1; min-width: 0; }
+.fila .info strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fila .info span { color: var(--muted); font-size: 0.85rem; }
+.fila .acoes { display: flex; gap: 6px; }
+
+.badge {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+.badge.aguardando { background: rgba(99, 102, 241, 0.2); color: #a5b4fc; }
+.badge.chamado { background: rgba(34, 197, 94, 0.2); color: #86efac; }
+
+.vazio {
+  color: var(--muted);
+  text-align: center;
+  padding: 18px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+/* ---------- Plaquinha QR ---------- */
+#plaquinha {
+  background: #fff;
+  color: #111;
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  max-width: 340px;
+  margin: 0 auto;
+}
+#plaquinha h3 { color: #111; margin: 0 0 4px; font-size: 1.3rem; }
+#plaquinha p { color: #444; margin: 4px 0; }
+#plaquinha img { width: 240px; height: 240px; margin: 12px 0; }
+#plaquinha .qr-nome { font-size: 1.1rem; font-weight: 800; }
+#plaquinha .qr-instrucao { font-size: 0.95rem; }
+
+/* ---------- Tela do cliente ---------- */
+.posicao-grande {
+  text-align: center;
+  padding: 28px 10px;
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  margin: 14px 0;
+}
+.posicao-grande .numero { font-size: 3.2rem; font-weight: 800; line-height: 1; }
+.posicao-grande .rotulo { color: var(--muted); margin-top: 6px; }
+.tempo-estimado { text-align: center; font-size: 1.1rem; margin: 10px 0; }
+.tempo-estimado strong { color: var(--indigo); }
+
+/* Alerta visual: falta 1 pessoa (âmbar) */
+body.alerta-falta-1 { background: #451a03; }
+body.alerta-falta-1 .posicao-grande {
+  border-color: var(--amber);
+  background: rgba(245, 158, 11, 0.18);
+  animation: pulsar 1.2s ease-in-out infinite;
+}
+
+/* Alerta visual: é a sua vez (verde + roxo, pulso forte) */
+body.alerta-sua-vez { background: #052e16; }
+body.alerta-sua-vez .posicao-grande {
+  border-color: var(--green);
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.3), rgba(139, 92, 246, 0.3));
+  animation: pulsar 0.7s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 600px) {
+  .container { padding: 12px; }
+  header.topo h1 { font-size: 1.4rem; }
+  .card { padding: 16px; }
+  .btn-row { flex-direction: column; }
+  .btn-row button { width: 100%; }
+  .fila li { flex-wrap: wrap; }
+  #plaquinha img { width: 200px; height: 200px; }
+}
+
+/* ---------- Impressão: só a plaquinha ---------- */
+@media print {
+  body { background: #fff; }
+  body * { visibility: hidden; }
+  #plaquinha, #plaquinha * { visibility: visible; }
+  #plaquinha {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 2px solid #111;
+    box-shadow: none;
+  }
+}

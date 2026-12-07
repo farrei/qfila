@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QFila — Painel do Dono</title>
+  <meta name="description" content="QFila: fila virtual para pequenos comércios. O cliente entra pelo QR Code, sem baixar aplicativo nem fazer cadastro.">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Firebase (compat SDK v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+</head>
+<body>
+  <div class="container">
+
+    <header class="topo">
+      <!-- Logotipo geométrico QFila -->
+      <svg class="logo" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-label="Logotipo QFila">
+        <rect x="2" y="2" width="44" height="44" rx="12" fill="#6366F1"/>
+        <circle cx="24" cy="21" r="11" stroke="#fff" stroke-width="4" fill="none"/>
+        <line x1="31" y1="28" x2="38" y2="35" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="17" cy="40" r="2.5" fill="#8B5CF6"/>
+        <circle cx="24" cy="40" r="2.5" fill="#fff"/>
+        <circle cx="31" cy="40" r="2.5" fill="#8B5CF6"/>
+      </svg>
+      <div>
+        <h1>Q<span>Fila</span></h1>
+        <p>Fila virtual para o seu comércio — sem aplicativo, sem cadastro para o cliente.</p>
+      </div>
+    </header>
+
+    <div class="card">
+      <p class="muted small" style="margin:0">
+        <span id="usuario-logado"></span>
+        <button id="btn-sair" class="btn-ghost hidden" style="padding:6px 12px;font-size:0.85rem;margin-left:8px">Sair</button>
+      </p>
+    </div>
+
+    <!-- ============ AUTENTICAÇÃO ============ -->
+    <section id="auth-card" class="card">
+      <h2 id="auth-titulo">Entrar no painel</h2>
+      <p class="desc">Use o e-mail e a senha da conta do dono da loja.</p>
+      <div id="auth-erro" class="erro hidden"></div>
+      <label for="auth-email">E-mail</label>
+      <input id="auth-email" type="email" placeholder="voce@seucomercio.com.br" autocomplete="email">
+      <label for="auth-senha">Senha</label>
+      <input id="auth-senha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+      <button id="auth-botao" class="btn-primary">Entrar</button>
+      <p class="center" style="margin:14px 0 0">
+        <button id="auth-alternar" class="link-btn" type="button">Ainda não tem conta? Criar conta</button>
+      </p>
+    </section>
+
+    <!-- ============ CONFIGURAÇÃO DA LOJA ============ -->
+    <section id="setup-card" class="card hidden">
+      <h2 id="setup-titulo">Configure sua loja</h2>
+      <p class="desc">Esses dados aparecem para o cliente quando ele escaneia o QR Code.</p>
+      <div id="setup-erro" class="erro hidden"></div>
+      <label for="loja-nome">Nome do estabelecimento</label>
+      <input id="loja-nome" type="text" placeholder="Ex.: Barbearia do João" maxlength="80">
+      <label for="loja-tipo">Tipo de negócio</label>
+      <select id="loja-tipo">
+        <option value="">Escolha...</option>
+        <option value="Barbearia">Barbearia</option>
+        <option value="Pet Shop">Pet Shop</option>
+        <option value="Lava-rápido">Lava-rápido</option>
+        <option value="Salão de Beleza">Salão de Beleza</option>
+        <option value="Clínica">Clínica</option>
+        <option value="Outro">Outro</option>
+      </select>
+      <label for="loja-tempo">Tempo médio de atendimento (minutos)</label>
+      <input id="loja-tempo" type="number" min="1" max="240" placeholder="Ex.: 30">
+      <button id="setup-botao" class="btn-primary">Salvar loja</button>
+    </section>
+
+    <!-- ============ PAINEL DA FILA ============ -->
+    <section id="painel-card" class="card hidden">
+      <h2 id="painel-nome-loja">Sua loja</h2>
+      <p id="painel-info-loja" class="desc"></p>
+
+      <div class="stats">
+        <div class="stat"><strong id="total-aguardando">0</strong><span>aguardando</span></div>
+        <div class="stat"><strong id="tempo-medio-painel">—</strong><span>tempo médio</span></div>
+      </div>
+
+      <div id="chamado-agora" class="chamado-agora hidden">
+        <span class="muted small">SENDO ATENDIDO AGORA</span>
+        <strong id="chamado-nome"></strong>
+        <div class="btn-row">
+          <button id="btn-finalizar" class="btn-primary" style="margin-top:10px">Finalizar atendimento</button>
+        </div>
+      </div>
+
+      <h3>Link e QR Code da loja</h3>
+      <p class="desc">Imprima a plaquinha e coloque na entrada. O cliente escaneia e entra na fila sem baixar aplicativo.</p>
+      <div class="link-box">
+        <input id="link-loja" type="text" readonly>
+        <button id="btn-copiar-link" class="btn-primary">Copiar link</button>
+      </div>
+
+      <div style="margin-top:18px">
+        <div id="plaquinha">
+          <h3 id="qr-nome">QFila</h3>
+          <p class="qr-instrucao">Escaneie o QR Code e entre na fila</p>
+          <img id="qr-img" src="" alt="QR Code para entrar na fila">
+          <p id="qr-tempo" class="qr-instrucao"></p>
+          <p class="qr-instrucao" style="font-weight:700">Fila organizada por QFila</p>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-imprimir" class="btn-primary">Imprimir plaquinha</button>
+        <button id="btn-editar-loja" class="btn-ghost">Editar dados da loja</button>
+      </div>
+
+      <h3 style="margin-top:24px">Fila agora</h3>
+      <div class="btn-row">
+        <button id="btn-chamar" class="btn-primary">Chamar próximo</button>
+      </div>
+      <ul id="lista-fila" class="fila" style="margin-top:14px"></ul>
+      <p id="fila-vazia" class="vazio">Fila vazia. Ninguém aguardando no momento.</p>
+
+      <h3 style="margin-top:24px">Adicionar cliente manualmente</h3>
+      <p class="desc">Para quem chegou sem celular ou prefere falar com você na hora.</p>
+      <label for="manual-nome">Nome do cliente</label>
+      <input id="manual-nome" type="text" placeholder="Ex.: Maria Silva" maxlength="60">
+      <button id="btn-adicionar-manual" class="btn-primary">Adicionar na fila</button>
+    </section>
+
+    <p class="rodape">Fila organizada por QFila</p>
+  </div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>

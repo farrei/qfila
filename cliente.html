@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>QFila — Entrar na Fila</title>
+  <meta name="description" content="Entre na fila pelo QR Code. Sem baixar aplicativo, sem cadastro.">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- Firebase (compat SDK v10) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="js/firebase-config.js"></script>
+</head>
+<body>
+  <div class="container narrow">
+
+    <header class="topo">
+      <!-- Logotipo geométrico QFila -->
+      <svg class="logo" width="48" height="48" viewBox="0 0 48 48" fill="none" aria-label="Logotipo QFila">
+        <rect x="2" y="2" width="44" height="44" rx="12" fill="#6366F1"/>
+        <circle cx="24" cy="21" r="11" stroke="#fff" stroke-width="4" fill="none"/>
+        <line x1="31" y1="28" x2="38" y2="35" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="17" cy="40" r="2.5" fill="#8B5CF6"/>
+        <circle cx="24" cy="40" r="2.5" fill="#fff"/>
+        <circle cx="31" cy="40" r="2.5" fill="#8B5CF6"/>
+      </svg>
+      <div>
+        <h1>Q<span>Fila</span></h1>
+        <p>Fila virtual — sem aplicativo, sem cadastro.</p>
+      </div>
+    </header>
+
+    <!-- Erro de link / loja -->
+    <div id="erro-box" class="card hidden">
+      <h2>Não conseguimos abrir esta fila</h2>
+      <p id="erro-texto" class="desc"></p>
+      <p class="desc">Peça ao estabelecimento para mostrar o QR Code novamente.</p>
+    </div>
+
+    <!-- Loja -->
+    <div id="loja-box" class="card hidden">
+      <h2 id="loja-nome">Carregando loja...</h2>
+      <p id="loja-info" class="desc"></p>
+
+      <!-- Entrar na fila -->
+      <div id="entrar-box">
+        <label for="cliente-nome">Seu nome</label>
+        <input id="cliente-nome" type="text" placeholder="Ex.: Rafael" maxlength="60" autocomplete="name">
+        <div id="entrar-erro" class="erro hidden"></div>
+        <button id="btn-entrar" class="btn-primary">Entrar na Fila</button>
+        <p class="muted small center" style="margin-top:10px">
+          Ao entrar, você autoriza o som de alerta quando chegar a sua vez.
+        </p>
+      </div>
+
+      <!-- Status em tempo real -->
+      <div id="status-box" class="hidden">
+        <p id="seu-nome" class="muted small center"></p>
+        <div class="posicao-grande">
+          <div id="posicao-numero" class="numero">—</div>
+          <div id="posicao-rotulo" class="rotulo">Calculando sua posição...</div>
+        </div>
+        <p id="tempo-estimado" class="tempo-estimado">Tempo estimado: <strong>—</strong></p>
+
+        <h3>Quem está na sua frente</h3>
+        <ul id="lista-frente" class="fila"></ul>
+
+        <div class="btn-row">
+          <button id="btn-sair-fila" class="btn-danger" style="width:100%">Sair da fila</button>
+        </div>
+      </div>
+    </div>
+
+    <p class="rodape">Fila organizada por QFila</p>
+  </div>
+
+  <script src="js/cliente.js"></script>
+</body>
+</html>

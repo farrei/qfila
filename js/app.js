@@ -1,0 +1,371 @@
+/* QFila — js/app.js — Painel do dono (Firebase Auth + Firestore em tempo real) */
+
+const $ = (id) => document.getElementById(id);
+
+// ---------- Elementos ----------
+const authCard = $("auth-card");
+const setupCard = $("setup-card");
+const painelCard = $("painel-card");
+const authTitulo = $("auth-titulo");
+const authEmail = $("auth-email");
+const authSenha = $("auth-senha");
+const authErro = $("auth-erro");
+const authBotao = $("auth-botao");
+const authAlternar = $("auth-alternar");
+const btnSair = $("btn-sair");
+const usuarioLogado = $("usuario-logado");
+
+const lojaNome = $("loja-nome");
+const lojaTipo = $("loja-tipo");
+const lojaTempo = $("loja-tempo");
+const setupErro = $("setup-erro");
+const setupBotao = $("setup-botao");
+const setupTitulo = $("setup-titulo");
+
+const painelNomeLoja = $("painel-nome-loja");
+const painelInfoLoja = $("painel-info-loja");
+const linkLoja = $("link-loja");
+const btnCopiarLink = $("btn-copiar-link");
+const qrImg = $("qr-img");
+const qrNome = $("qr-nome");
+const qrTempo = $("qr-tempo");
+const btnImprimir = $("btn-imprimir");
+const btnEditarLoja = $("btn-editar-loja");
+const totalAguardando = $("total-aguardando");
+const tempoMedioPainel = $("tempo-medio-painel");
+const chamadoAgora = $("chamado-agora");
+const chamadoNome = $("chamado-nome");
+const btnFinalizar = $("btn-finalizar");
+const btnChamar = $("btn-chamar");
+const listaFila = $("lista-fila");
+const filaVazia = $("fila-vazia");
+const manualNome = $("manual-nome");
+const btnAdicionarManual = $("btn-adicionar-manual");
+
+let modoCadastro = false;
+let usuarioAtual = null;
+let lojaAtual = null; // { id, nome, tipo, tempoMedio }
+let filaAtual = []; // docs da subcoleção fila, ordenados por entrouEm
+let unsubscribeFila = null;
+
+// ---------- Utilitários ----------
+function mostrarErro(el, msg) {
+  el.textContent = msg;
+  el.classList.remove("hidden");
+}
+function esconderErro(el) {
+  el.textContent = "";
+  el.classList.add("hidden");
+}
+function traduzirErroAuth(code) {
+  const mapa = {
+    "auth/email-already-in-use": "Este e-mail já está cadastrado. Tente entrar.",
+    "auth/invalid-email": "E-mail inválido. Confira e tente de novo.",
+    "auth/user-not-found": "Não encontramos uma conta com este e-mail.",
+    "auth/wrong-password": "Senha incorreta. Tente de novo.",
+    "auth/invalid-credential": "E-mail ou senha incorretos.",
+    "auth/weak-password": "A senha precisa ter pelo menos 6 caracteres.",
+    "auth/too-many-requests": "Muitas tentativas. Aguarde um pouco e tente de novo.",
+    "auth/network-request-failed": "Sem conexão. Verifique sua internet e tente de novo."
+  };
+  return mapa[code] || "Ocorreu um erro. Tente de novo.";
+}
+function minutosAtras(timestamp) {
+  if (!timestamp || !timestamp.toDate) return "agora";
+  const diff = Math.floor((Date.now() - timestamp.toDate().getTime()) / 60000);
+  if (diff <= 0) return "agora mesmo";
+  if (diff === 1) return "há 1 min";
+  return "há " + diff + " min";
+}
+function primeiroNome(nome) {
+  return (nome || "").trim().split(" ")[0] || nome;
+}
+
+// URL do cliente: funciona no GitHub Pages (subpasta) e no Vercel,
+// porque usa o endereço da página atual como base.
+function urlCliente(lojaId) {
+  const base = location.href.substring(0, location.href.lastIndexOf("/") + 1);
+  return base + "cliente.html?loja=" + encodeURIComponent(lojaId);
+}
+
+// ---------- Autenticação ----------
+authAlternar.addEventListener("click", () => {
+  modoCadastro = !modoCadastro;
+  authTitulo.textContent = modoCadastro ? "Criar conta do dono" : "Entrar no painel";
+  authBotao.textContent = modoCadastro ? "Criar conta" : "Entrar";
+  authAlternar.textContent = modoCadastro
+    ? "Já tem conta? Entrar"
+    : "Ainda não tem conta? Criar conta";
+  esconderErro(authErro);
+});
+
+authBotao.addEventListener("click", async () => {
+  const email = authEmail.value.trim();
+  const senha = authSenha.value;
+  if (!email || !senha) {
+    mostrarErro(authErro, "Digite o e-mail e a senha.");
+    return;
+  }
+  authBotao.disabled = true;
+  authBotao.textContent = "Aguarde...";
+  try {
+    if (modoCadastro) {
+      await auth.createUserWithEmailAndPassword(email, senha);
+    } else {
+      await auth.signInWithEmailAndPassword(email, senha);
+    }
+    esconderErro(authErro);
+  } catch (e) {
+    mostrarErro(authErro, traduzirErroAuth(e.code));
+  } finally {
+    authBotao.disabled = false;
+    authBotao.textContent = modoCadastro ? "Criar conta" : "Entrar";
+  }
+});
+
+btnSair.addEventListener("click", async () => {
+  if (unsubscribeFila) { unsubscribeFila(); unsubscribeFila = null; }
+  await auth.signOut();
+});
+
+// ---------- Loja ----------
+async function carregarLoja(uid) {
+  const doc = await db.collection("lojas").doc(uid).get();
+  if (!doc.exists) {
+    lojaAtual = null;
+    setupCard.classList.remove("hidden");
+    painelCard.classList.add("hidden");
+    setupTitulo.textContent = "Configure sua loja";
+    return;
+  }
+  lojaAtual = { id: doc.id, ...doc.data() };
+  setupCard.classList.add("hidden");
+  painelCard.classList.remove("hidden");
+  renderPainelLoja();
+  ouvirFila(uid);
+}
+
+function renderPainelLoja() {
+  painelNomeLoja.textContent = lojaAtual.nome;
+  painelInfoLoja.textContent =
+    lojaAtual.tipo + " • tempo médio de " + lojaAtual.tempoMedio + " min por atendimento";
+  tempoMedioPainel.textContent = lojaAtual.tempoMedio + " min";
+
+  const url = urlCliente(lojaAtual.id);
+  linkLoja.value = url;
+  qrImg.src =
+    "https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=" +
+    encodeURIComponent(url);
+  qrImg.alt = "QR Code para entrar na fila de " + lojaAtual.nome;
+  qrNome.textContent = lojaAtual.nome;
+  qrTempo.textContent =
+    "Tempo médio de atendimento: " + lojaAtual.tempoMedio + " min • Escaneie e entre na fila";
+}
+
+btnEditarLoja.addEventListener("click", () => {
+  lojaNome.value = lojaAtual.nome;
+  lojaTipo.value = lojaAtual.tipo;
+  lojaTempo.value = lojaAtual.tempoMedio;
+  setupTitulo.textContent = "Editar sua loja";
+  setupCard.classList.remove("hidden");
+  painelCard.classList.add("hidden");
+  setupCard.scrollIntoView({ behavior: "smooth" });
+});
+
+setupBotao.addEventListener("click", async () => {
+  const nome = lojaNome.value.trim();
+  const tipo = lojaTipo.value;
+  const tempoMedio = parseInt(lojaTempo.value, 10);
+  if (!nome) { mostrarErro(setupErro, "Digite o nome do estabelecimento."); return; }
+  if (!tipo) { mostrarErro(setupErro, "Escolha o tipo de negócio."); return; }
+  if (!tempoMedio || tempoMedio < 1 || tempoMedio > 240) {
+    mostrarErro(setupErro, "Digite o tempo médio entre 1 e 240 minutos.");
+    return;
+  }
+  setupBotao.disabled = true;
+  setupBotao.textContent = "Salvando...";
+  try {
+    await db.collection("lojas").doc(usuarioAtual.uid).set({
+      nome: nome,
+      tipo: tipo,
+      tempoMedio: tempoMedio,
+      donoUid: usuarioAtual.uid,
+      criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    esconderErro(setupErro);
+    await carregarLoja(usuarioAtual.uid);
+  } catch (e) {
+    mostrarErro(setupErro, "Não foi possível salvar. Verifique a conexão e tente de novo.");
+  } finally {
+    setupBotao.disabled = false;
+    setupBotao.textContent = "Salvar loja";
+  }
+});
+
+// ---------- Link e QR ----------
+btnCopiarLink.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(linkLoja.value);
+    btnCopiarLink.textContent = "Copiado!";
+    setTimeout(() => { btnCopiarLink.textContent = "Copiar link"; }, 2000);
+  } catch (e) {
+    linkLoja.select();
+    document.execCommand("copy");
+    btnCopiarLink.textContent = "Copiado!";
+    setTimeout(() => { btnCopiarLink.textContent = "Copiar link"; }, 2000);
+  }
+});
+
+btnImprimir.addEventListener("click", () => window.print());
+
+// ---------- Fila em tempo real ----------
+function ouvirFila(lojaId) {
+  if (unsubscribeFila) unsubscribeFila();
+  unsubscribeFila = db.collection("lojas").doc(lojaId).collection("fila")
+    .orderBy("entrouEm", "asc")
+    .onSnapshot((snap) => {
+      filaAtual = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderFila();
+    }, () => {
+      listaFila.innerHTML = "";
+      filaVazia.textContent = "Não foi possível carregar a fila. Verifique a conexão.";
+      filaVazia.classList.remove("hidden");
+    });
+}
+
+function renderFila() {
+  const aguardando = filaAtual.filter((c) => c.status === "aguardando");
+  const chamado = filaAtual.find((c) => c.status === "chamado");
+
+  totalAguardando.textContent = aguardando.length;
+
+  if (chamado) {
+    chamadoAgora.classList.remove("hidden");
+    chamadoNome.textContent = chamado.nome;
+    btnFinalizar.disabled = false;
+  } else {
+    chamadoAgora.classList.add("hidden");
+    btnFinalizar.disabled = true;
+  }
+
+  btnChamar.disabled = aguardando.length === 0;
+
+  listaFila.innerHTML = "";
+  if (aguardando.length === 0) {
+    filaVazia.textContent = "Fila vazia. Ninguém aguardando no momento.";
+    filaVazia.classList.remove("hidden");
+    return;
+  }
+  filaVazia.classList.add("hidden");
+
+  aguardando.forEach((cliente, i) => {
+    const li = document.createElement("li");
+
+    const pos = document.createElement("div");
+    pos.className = "posicao";
+    pos.textContent = i + 1;
+
+    const info = document.createElement("div");
+    info.className = "info";
+    const nomeEl = document.createElement("strong");
+    nomeEl.textContent = cliente.nome;
+    const tempoEl = document.createElement("span");
+    tempoEl.textContent = "Na fila " + minutosAtras(cliente.entrouEm) +
+      " • espera estimada: " + (i * (lojaAtual ? lojaAtual.tempoMedio : 0)) + " min";
+    info.appendChild(nomeEl);
+    info.appendChild(tempoEl);
+
+    const badge = document.createElement("span");
+    badge.className = "badge aguardando";
+    badge.textContent = "Aguardando";
+
+    const acoes = document.createElement("div");
+    acoes.className = "acoes";
+    const btnRemover = document.createElement("button");
+    btnRemover.className = "btn-danger";
+    btnRemover.textContent = "Pular / Remover";
+    btnRemover.addEventListener("click", () => removerCliente(cliente));
+    acoes.appendChild(btnRemover);
+
+    li.appendChild(pos);
+    li.appendChild(info);
+    li.appendChild(badge);
+    li.appendChild(acoes);
+    listaFila.appendChild(li);
+  });
+}
+
+async function removerCliente(cliente) {
+  if (!confirm("Remover " + cliente.nome + " da fila?")) return;
+  try {
+    await db.collection("lojas").doc(lojaAtual.id)
+      .collection("fila").doc(cliente.id).delete();
+  } catch (e) {
+    alert("Não foi possível remover. Tente de novo.");
+  }
+}
+
+btnChamar.addEventListener("click", async () => {
+  const aguardando = filaAtual.filter((c) => c.status === "aguardando");
+  if (aguardando.length === 0) return;
+  const proximo = aguardando[0];
+  btnChamar.disabled = true;
+  try {
+    await db.collection("lojas").doc(lojaAtual.id)
+      .collection("fila").doc(proximo.id).update({
+        status: "chamado",
+        chamadoEm: firebase.firestore.FieldValue.serverTimestamp()
+      });
+  } catch (e) {
+    alert("Não foi possível chamar. Tente de novo.");
+    btnChamar.disabled = false;
+  }
+});
+
+btnFinalizar.addEventListener("click", async () => {
+  const chamado = filaAtual.find((c) => c.status === "chamado");
+  if (!chamado) return;
+  btnFinalizar.disabled = true;
+  try {
+    await db.collection("lojas").doc(lojaAtual.id)
+      .collection("fila").doc(chamado.id).update({ status: "finalizado" });
+  } catch (e) {
+    alert("Não foi possível finalizar. Tente de novo.");
+    btnFinalizar.disabled = false;
+  }
+});
+
+btnAdicionarManual.addEventListener("click", async () => {
+  const nome = manualNome.value.trim();
+  if (!nome) { alert("Digite o nome do cliente."); return; }
+  btnAdicionarManual.disabled = true;
+  try {
+    await db.collection("lojas").doc(lojaAtual.id).collection("fila").add({
+      nome: nome.slice(0, 60),
+      status: "aguardando",
+      entrouEm: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    manualNome.value = "";
+  } catch (e) {
+    alert("Não foi possível adicionar. Tente de novo.");
+  } finally {
+    btnAdicionarManual.disabled = false;
+  }
+});
+
+// ---------- Estado de autenticação ----------
+auth.onAuthStateChanged(async (user) => {
+  usuarioAtual = user;
+  if (!user) {
+    authCard.classList.remove("hidden");
+    setupCard.classList.add("hidden");
+    painelCard.classList.add("hidden");
+    btnSair.classList.add("hidden");
+    usuarioLogado.textContent = "";
+    return;
+  }
+  usuarioLogado.textContent = "Logado como " + user.email;
+  btnSair.classList.remove("hidden");
+  authCard.classList.add("hidden");
+  await carregarLoja(user.uid);
+});
