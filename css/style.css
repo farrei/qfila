@@ -91,16 +91,24 @@ header.topo p { margin: 0; color: #d4d4d8; font-size: 1rem; }
   margin-bottom: 12px;
 }
 
-/* Barra do usuário logado: fina, sem cartão vazio */
+/* Barra do usuário logado: visível, com o botão Sair bem à vista */
 .user-bar {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 4px 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+  padding: 10px 14px;
   margin: 8px 0 0;
   color: #e4e4e7;
 }
-.user-bar p { color: #e4e4e7; }
+.user-bar p {
+  color: #e4e4e7;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 0;
+}
 
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }

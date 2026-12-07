@@ -165,10 +165,15 @@ authBotao.addEventListener("click", async () => {
   }
 });
 
-btnSair.addEventListener("click", async () => {
+const btnSair2 = $("btn-sair-2");
+
+async function sairDaConta() {
   if (unsubscribeFila) { unsubscribeFila(); unsubscribeFila = null; }
   await auth.signOut();
-});
+}
+
+btnSair.addEventListener("click", sairDaConta);
+if (btnSair2) btnSair2.addEventListener("click", sairDaConta);
 
 // ---------- Loja ----------
 async function carregarLoja(uid) {
