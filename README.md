@@ -18,7 +18,8 @@ Custo: **R$ 0,00** nos planos gratuitos do Firebase e do GitHub Pages / Vercel.
 | `js/firebase-config.js` | **Único lugar com as chaves do Firebase — é só colar o `firebaseConfig` aqui** |
 | `js/app.js` | Lógica do painel do dono (Auth + Firestore em tempo real) |
 | `js/cliente.js` | Lógica da tela do cliente (posição, alertas visuais e sonoros) |
-| `js/planos-config.js` | **Planos e pagamento: limite do gratuito e links de assinatura (Asaas ou outro provedor)** |
+| `js/planos-config.js` | **Planos e pagamento: limite do gratuito e URL da função que cria o Pix (Efí)** |
+| `functions/` | **Backend: Cloud Functions que criam o Pix na Efí e ativam o Pro sozinhas quando o Pix confirma** |
 | `firestore.rules` | Regras de segurança prontas para copiar e colar no Firebase |
 
 ## Como funciona
@@ -36,6 +37,9 @@ lojas/{uid-do-dono}
   tipo: string (Barbearia, Pet Shop, Lava-rápido, Salão de Beleza, Clínica, Outro)
   tempoMedio: number (minutos)
   plano: "gratis" | "pro" (loja nova nasce "gratis"; só o dono do QFila muda, no Console)
+  planoExpiraEm: timestamp ou null (fim dos 30 dias do Pro; sem ele, o Pro não vale)
+  donoEmail: string (e-mail do dono — o webhook da Efí usa ele para achar a loja)
+  pagamentoPixTxid: string ou null (txid da cobrança Pix pendente; só o backend grava)
   donoUid: string
   criadoEm: timestamp
 
@@ -46,28 +50,46 @@ lojas/{uid-do-dono}
     chamadoEm: timestamp (só quando é chamado)
 ```
 
-## Planos e pagamento
+## Planos e pagamento (só Pix, via Efí)
 
 | Plano | Preço | O que inclui |
 |---|---|---|
 | **Grátis** | R$ 0 | 1 loja, até **10 clientes por dia** |
-| **Pro** | R$ 24,90/mês ou R$ 249/ano (2 meses grátis) | Clientes **ilimitados** por dia |
+| **Pro** | R$ 24,90 por **30 dias** | Clientes **ilimitados** por dia |
 
-Toda loja nova nasce no plano Grátis. Quando o limite de 10 clientes por dia é atingido, o dono não consegue adicionar mais clientes manualmente e novos clientes não conseguem entrar na fila — a tela avisa e mostra os planos. Quem já está na fila não é expulso.
+O pagamento é **só Pix, via Efí** (antiga Gerencianet — Pix puro). Não há boleto ou cartão: o dono paga o Pix no app do banco dele e o Pro libera sozinho.
 
-### Como ligar a cobrança (dono do QFila)
+**Por que a Efí?** Pagar direto na chave Pix do Rafael **não** confirma pagamento sozinho — o banco não avisa o app quando o Pix cai. Por isso existe a Efí, que é só Pix e avisa o nosso sistema por webhook quando o pagamento é confirmado.
 
-**Opção recomendada — Asaas:** o Asaas é feito para SaaS no Brasil e cobra Pix, boleto e cartão recorrente. No painel do Asaas, crie uma assinatura mensal de R$ 24,90 e outra anual de R$ 249,00, copie o link de cada uma e cole em `js/planos-config.js` (`LINK_ASSINATURA_MENSAL` e `LINK_ASSINATURA_ANUAL`). Se preferir outro provedor, dá para usar PagSeguro, Stripe ou Efí — o app só precisa do link da assinatura.
+Toda loja nova nasce no plano Grátis. Quando o limite de 10 clientes por dia é atingido, o dono não consegue adicionar mais clientes manualmente e novos clientes não conseguem entrar na fila — a tela avisa e mostra como pagar o Pro. Quem já está na fila não é expulso. Se o Pro expirou (ou nunca teve expiração), a loja volta a ser Grátis automaticamente e o limite de 10 por dia volta a valer.
 
-**Opção mais simples, sem gateway — Pix manual mensal:** o dono da loja paga todo mês via Pix para a chave do Rafael, envia o comprovante (WhatsApp/e-mail) e o Rafael ativa o Pro manualmente (abaixo). Não precisa de nenhuma conta em provedor de pagamento para começar.
+### Como o dono da loja paga (fluxo automático)
 
-Depois de colar os links, suba o `js/planos-config.js` no GitHub como os outros arquivos.
+1. No painel, ele abre **Seu plano → Ver planos** e clica em **Pagar com Pix — R$ 24,90**.
+2. O app gera o QR Code e o código copia-e-cola da cobrança Pix (válida por 1 hora).
+3. Ele escaneia o QR Code ou copia o código e paga R$ 24,90 no app do banco dele.
+4. A Efí confirma o Pix e avisa o backend → o Pro libera **automaticamente por 30 dias**, sem ninguém mexer em nada. Para renovar, ele paga de novo quando vencer.
 
-### Como ativar o Pro manualmente
+### Como ligar a cobrança (Rafael, dono do QFila)
 
-No Console do Firebase → Firestore Database → coleção `lojas` → documento da loja (o UID do dono) → edite o campo `plano` para `"pro"` e salve. Para voltar ao Grátis, mude de volta para `"gratis"`. O dono da loja **não** consegue mudar o próprio plano: as regras do Firestore (`firestore.rules`) bloqueiam isso — só quem tem acesso ao Console consegue.
+1. **Crie uma conta na Efí** ([efipay.com.br](https://efipay.com.br)) e, no painel da Efí, obtenha o `client_id` e o `client_secret` da API, e a chave Pix que vai receber os pagamentos.
+2. **Instale o Firebase CLI e faça login:** `npm install -g firebase-tools` e `firebase login`.
+3. **Configure as variáveis de ambiente das Functions** (nunca coloque segredos no código):
+   ```
+   firebase functions:config:set efi.client_id="SEU_CLIENT_ID" efi.client_secret="SEU_CLIENT_SECRET" efi.pix_key="SUA_CHAVE_PIX" efi.webhook_token="UM_TOKEN_SECRETO_QUALQUER"
+   ```
+   Ou, com o Firebase mais novo, defina as variáveis `EFI_CLIENT_ID`, `EFI_CLIENT_SECRET`, `EFI_PIX_KEY` e `EFI_WEBHOOK_TOKEN` no Console do Firebase → Functions → Configuração. (O código lê `process.env`, então use o método de variáveis de ambiente do seu projeto.)
+4. **Implante as Functions** (precisa do **plano Blaze** do Firebase — Functions não roda no plano Spark gratuito):
+   ```
+   cd functions && npm install
+   firebase deploy --only functions
+   ```
+   O deploy mostra as URLs, por exemplo `https://us-central1-qfila-2a1d8.cloudfunctions.net/criarCobrancaPix`.
+5. **Cole a URL da função em `js/planos-config.js`** (`URL_CRIAR_COBRANCA_PIX`) e suba o arquivo no GitHub como os outros arquivos.
+6. **Configure o webhook na Efí:** no painel da Efí, cadastre a URL da função `efiWebhook` com `?token=<o mesmo EFI_WEBHOOK_TOKEN>` no final, para a Efí avisar quando o Pix for pago.
+7. **Publique as regras novas do Firestore** (`firestore.rules`) no Console (Firestore → Regras → Publicar) — elas impedem o dono da loja de mudar o plano, a expiração e o txid do Pix pendente.
 
-> **Atenção:** a ativação do Pro nesta versão é manual. A ativação automática depois do pagamento (o provedor avisar o app que o pagamento foi confirmado) precisa de um pequeno backend/webhook e **não** está incluída aqui.
+> **Atenção — o que ainda falta para funcionar de verdade:** sem o deploy das Functions (passo 4), não há ativação automática — o botão "Pagar com Pix" vai mostrar aviso de pagamento não configurado. O deploy precisa da conta Efí, das credenciais da API e do plano Blaze do Firebase. Em produção, a Efí pode exigir certificado digital (mTLS) nas chamadas da API Pix — nesse caso, configure `EFI_CERT_P12_BASE64` e `EFI_CERT_PASSWORD` como variáveis de ambiente (ver o comentário no topo de `functions/index.js`).
 
 ## Checklist — do zero até o ar (para iniciante)
 

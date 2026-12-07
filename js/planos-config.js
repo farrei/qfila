@@ -1,26 +1,36 @@
-/* QFila — js/planos-config.js — Planos e links de pagamento
+/* QFila — js/planos-config.js — Planos e pagamento Pix (Efí)
  *
- * COMO ATIVAR O PAGAMENTO (dono do QFila):
- * 1. Crie um link de assinatura no Asaas (recomendado para SaaS no
- *    Brasil: cobra Pix, boleto e cartão recorrente): entre no painel
- *    do Asaas e crie uma assinatura mensal de R$ 24,90 e outra anual
- *    de R$ 249,00. Se preferir outro provedor, dá para usar PagSeguro,
- *    Stripe ou Efí — o que importa é o link da assinatura.
- * 2. Copie o link de cada assinatura e cole abaixo, no lugar dos
- *    textos COLE_AQUI_...
- * 3. Suba o arquivo no GitHub (mesmo processo dos outros arquivos).
+ * PAGAMENTO: só Pix, via Efí (antiga Gerencianet — Pix puro). O
+ * dono da loja clica em "Pagar com Pix" no painel; o app chama a
+ * Cloud Function "criarCobrancaPix" (em functions/), que cria a
+ * cobrança Pix de R$ 24,90 na Efí e devolve o QR Code e o código
+ * copia-e-cola. Quando o Pix é confirmado, a Efí avisa a função
+ * "efiWebhook" e o Pro libera sozinho por 30 dias.
  *
- * Enquanto os links estiverem como COLE_AQUI_..., os botões de
- * assinatura mostram um aviso e não abrem nada.
+ * POR QUE A EFÍ: pagar direto na chave Pix do Rafael NÃO confirma
+ * nada sozinho — o banco não avisa o app quando o Pix cai. A Efí
+ * é só Pix e avisa via webhook quando o pagamento é confirmado.
+ *
+ * COMO CONFIGURAR (Rafael, dono do QFila):
+ * 1. Crie uma conta na Efí e obtenha client_id e client_secret
+ *    (painel Efí → API). Guarde-os como variáveis de ambiente das
+ *    Functions (nunca cole segredos neste arquivo).
+ * 2. Implante as Cloud Functions (ver README, "Planos e pagamento")
+ *    e configure o webhook na Efí apontando para a URL da função
+ *    "efiWebhook", com o token EFI_WEBHOOK_TOKEN.
+ * 3. Cole abaixo a URL da função "criarCobrancaPix" que o deploy
+ *    mostrar, no lugar de COLE_AQUI_A_URL_DA_CLOUD_FUNCTION_criarCobrancaPix.
+ * 4. Suba este arquivo no GitHub (mesmo processo dos outros arquivos).
+ *
+ * Enquanto a URL estiver como COLE_AQUI_..., o botão de pagar
+ * mostra um aviso e não gera QR Code.
  */
 
 // Limite do plano gratuito: no máximo 10 clientes por dia por loja.
 const LIMITE_GRATIS_DIA = 10;
 
-// Preços exibidos no painel (só texto — o valor cobrado é o do link).
+// Preço do Pro: R$ 24,90 por 30 dias (pagamento via Pix).
 const PRECO_PRO_MENSAL = "R$ 24,90/mês";
-const PRECO_PRO_ANUAL = "R$ 249/ano";
 
-// Links de assinatura (cole os links reais aqui).
-const LINK_ASSINATURA_MENSAL = "COLE_AQUI_O_LINK_DA_ASSINATURA_MENSAL";
-const LINK_ASSINATURA_ANUAL = "COLE_AQUI_O_LINK_DA_ASSINATURA_ANUAL";
+// URL da Cloud Function que cria a cobrança Pix na Efí.
+const URL_CRIAR_COBRANCA_PIX = "COLE_AQUI_A_URL_DA_CLOUD_FUNCTION_criarCobrancaPix";

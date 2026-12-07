@@ -173,6 +173,33 @@ header.topo p { margin: 0; color: #d4d4d8; font-size: 1rem; }
 .plano-opcao ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.95rem; }
 .plano-opcao ul li { margin: 4px 0; }
 
+/* Área do Pix: QR Code e código copia-e-cola */
+.pix-area { text-align: center; margin-top: 10px; }
+.pix-area #pix-qrcode {
+  width: 220px;
+  height: 220px;
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px;
+  display: block;
+  margin: 0 auto;
+}
+.pix-box {
+  background: var(--panel-2);
+  border: 1px dashed var(--indigo);
+  border-radius: 12px;
+  padding: 14px;
+  margin: 12px 0;
+  text-align: left;
+  word-break: break-all;
+}
+.pix-box #pix-copia-cola {
+  display: block;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.85rem;
+  color: #e4e4e7;
+}
+
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }
 .center { text-align: center; }

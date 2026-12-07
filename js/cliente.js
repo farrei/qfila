@@ -39,8 +39,28 @@ const CHAVE_LOCAL = "qfila_cliente";
 function limiteGratis() {
   return (typeof LIMITE_GRATIS_DIA !== "undefined") ? LIMITE_GRATIS_DIA : 10;
 }
+function dataParaData(valor) {
+  if (!valor) return null;
+  if (typeof valor.toDate === "function") {
+    try { return valor.toDate(); } catch (e) { return null; }
+  }
+  if (valor instanceof Date) return valor;
+  if (typeof valor === "string" || typeof valor === "number") {
+    const d = new Date(valor);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  return null;
+}
+// Pro só está ativo com plano "pro" E expiração no futuro. Sem
+// planoExpiraEm, ou com data passada, a loja volta a ser gratuita
+// e o limite de 10 clientes por dia volta a valer.
+function proAtivo() {
+  if (!loja || loja.plano !== "pro") return false;
+  const exp = dataParaData(loja.planoExpiraEm);
+  return exp !== null && exp.getTime() > Date.now();
+}
 function planoLoja() {
-  return (loja && loja.plano === "pro") ? "pro" : "gratis";
+  return proAtivo() ? "pro" : "gratis";
 }
 function ehHoje(timestamp) {
   if (!timestamp || !timestamp.toDate) return false;
@@ -52,7 +72,7 @@ function ehHoje(timestamp) {
 }
 const MSG_FILA_CHEIA =
   "A fila de hoje já está cheia no plano gratuito desta loja. " +
-  "Volte amanhã ou peça ao dono para assinar o Pro.";
+  "Volte amanhã ou peça ao dono para renovar o Pro.";
 // Bloqueia só a ENTRADA de novos clientes quando o plano gratuito
 // atingiu o limite do dia. Quem já está na fila não é expulso.
 function atualizarLimiteFila() {

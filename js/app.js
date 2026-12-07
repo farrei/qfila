@@ -50,8 +50,11 @@ const planoNome = $("plano-nome");
 const planoUso = $("plano-uso");
 const btnVerPlanos = $("btn-ver-planos");
 const planosCard = $("planos-card");
-const btnAssinarMensal = $("btn-assinar-mensal");
-const btnAssinarAnual = $("btn-assinar-anual");
+const btnPagarPix = $("btn-pagar-pix");
+const pixArea = $("pix-area");
+const pixQrcode = $("pix-qrcode");
+const pixCopiaCola = $("pix-copia-cola");
+const btnCopiarPix = $("btn-copiar-pix");
 const btnFecharPlanos = $("btn-fechar-planos");
 
 let modoCadastro = false;
@@ -101,6 +104,43 @@ function limiteGratis() {
 function planoAtual() {
   return (lojaAtual && lojaAtual.plano === "pro") ? "pro" : "gratis";
 }
+// Converte um valor de expiração para Date: aceita Timestamp do
+// Firestore (.toDate()), Date e string ISO (defensivo).
+function dataParaData(valor) {
+  if (!valor) return null;
+  if (typeof valor.toDate === "function") {
+    try { return valor.toDate(); } catch (e) { return null; }
+  }
+  if (valor instanceof Date) return valor;
+  if (typeof valor === "string" || typeof valor === "number") {
+    const d = new Date(valor);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  return null;
+}
+function expiracaoPro() {
+  return (lojaAtual && lojaAtual.plano === "pro")
+    ? dataParaData(lojaAtual.planoExpiraEm)
+    : null;
+}
+// Pro só está ativo com plano "pro" E expiração no futuro. Sem
+// planoExpiraEm, ou com data passada, a loja volta a ser gratuita.
+function proAtivo() {
+  const exp = expiracaoPro();
+  return exp !== null && exp.getTime() > Date.now();
+}
+function proExpirado() {
+  return lojaAtual && lojaAtual.plano === "pro" && !proAtivo();
+}
+function diasRestantes() {
+  const exp = expiracaoPro();
+  if (!exp) return 0;
+  return Math.max(0, Math.ceil((exp.getTime() - Date.now()) / 86400000));
+}
+function formatarData(data) {
+  if (!data) return "";
+  return data.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+}
 // Verifica se um timestamp do Firestore é de hoje (data local).
 function ehHoje(timestamp) {
   if (!timestamp || !timestamp.toDate) return false;
@@ -116,19 +156,25 @@ function clientesHoje() {
 }
 function renderPlano() {
   if (!lojaAtual || !planoCard) return;
-  const pro = planoAtual() === "pro";
-  planoNome.textContent = pro ? "Plano Pro" : "Plano Grátis";
-  planoUso.textContent = pro
-    ? "Clientes hoje: ilimitado"
-    : clientesHoje() + " de " + limiteGratis() + " clientes hoje";
-}
-function abrirLinkPagamento(link) {
-  if (!link || link.indexOf("COLE_AQUI") !== -1) {
-    alert("Link de pagamento ainda não configurado — fale com o dono do QFila.");
-    return;
+  if (proAtivo()) {
+    const exp = expiracaoPro();
+    planoNome.textContent = "Plano Pro";
+    planoUso.textContent = "Plano Pro — válido até " + formatarData(exp) +
+      " (" + diasRestantes() + (diasRestantes() === 1 ? " dia restante)" : " dias restantes)");
+  } else if (proExpirado()) {
+    const exp = expiracaoPro();
+    planoNome.textContent = "Plano Grátis";
+    planoUso.textContent = "Pro expirado em " + formatarData(exp) +
+      " — pague novamente via Pix para renovar. " +
+      clientesHoje() + " de " + limiteGratis() + " clientes hoje";
+  } else {
+    planoNome.textContent = "Plano Grátis";
+    planoUso.textContent = clientesHoje() + " de " + limiteGratis() + " clientes hoje";
   }
-  window.open(link, "_blank");
 }
+// Pagar com Pix (Efí): chama a Cloud Function criarCobrancaPix, que
+// cria a cobrança de R$ 24,90 na Efí e devolve QR Code + copia-e-cola.
+let codigoPixAtual = "";
 if (btnVerPlanos) {
   btnVerPlanos.addEventListener("click", () => {
     planosCard.classList.remove("hidden");
@@ -138,18 +184,61 @@ if (btnVerPlanos) {
 if (btnFecharPlanos) {
   btnFecharPlanos.addEventListener("click", () => {
     planosCard.classList.add("hidden");
+    if (pixArea) pixArea.classList.add("hidden");
   });
 }
-if (btnAssinarMensal) {
-  btnAssinarMensal.addEventListener("click", () => {
-    abrirLinkPagamento(
-      (typeof LINK_ASSINATURA_MENSAL !== "undefined") ? LINK_ASSINATURA_MENSAL : "");
+if (btnPagarPix) {
+  btnPagarPix.addEventListener("click", async () => {
+    const url = (typeof URL_CRIAR_COBRANCA_PIX !== "undefined")
+      ? URL_CRIAR_COBRANCA_PIX : "";
+    if (!url || url.indexOf("COLE_AQUI") !== -1) {
+      alert("Pagamento ainda não configurado — fale com o dono do QFila.");
+      return;
+    }
+    if (!lojaAtual) { alert("Configure sua loja primeiro."); return; }
+    btnPagarPix.disabled = true;
+    btnPagarPix.textContent = "Gerando QR Code Pix...";
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lojaId: lojaAtual.id,
+          email: (usuarioAtual && usuarioAtual.email) || ""
+        })
+      });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const dados = await resp.json();
+      if (!dados.qrcode || !dados.copiaECola) throw new Error("resposta incompleta");
+      codigoPixAtual = dados.copiaECola;
+      pixQrcode.src = dados.qrcode;
+      pixQrcode.alt = "QR Code Pix — pague R$ 24,90 para liberar o Pro por 30 dias";
+      pixCopiaCola.textContent = dados.copiaECola;
+      pixArea.classList.remove("hidden");
+      pixArea.scrollIntoView({ behavior: "smooth" });
+    } catch (e) {
+      alert("Não foi possível gerar o Pix. Verifique a conexão e tente de novo.");
+    } finally {
+      btnPagarPix.disabled = false;
+      btnPagarPix.textContent = "Pagar com Pix — R$ 24,90";
+    }
   });
 }
-if (btnAssinarAnual) {
-  btnAssinarAnual.addEventListener("click", () => {
-    abrirLinkPagamento(
-      (typeof LINK_ASSINATURA_ANUAL !== "undefined") ? LINK_ASSINATURA_ANUAL : "");
+if (btnCopiarPix) {
+  btnCopiarPix.addEventListener("click", async () => {
+    if (!codigoPixAtual) return;
+    try {
+      await navigator.clipboard.writeText(codigoPixAtual);
+    } catch (e) {
+      const tmp = document.createElement("textarea");
+      tmp.value = codigoPixAtual;
+      document.body.appendChild(tmp);
+      tmp.select();
+      document.execCommand("copy");
+      document.body.removeChild(tmp);
+    }
+    btnCopiarPix.textContent = "Código Pix copiado!";
+    setTimeout(() => { btnCopiarPix.textContent = "Copiar código Pix"; }, 2000);
   });
 }
 
@@ -312,6 +401,9 @@ setupBotao.addEventListener("click", async () => {
       tipo: tipo,
       tempoMedio: tempoMedio,
       donoUid: usuarioAtual.uid,
+      // E-mail do dono: o webhook da Efí usa ele para achar a loja
+      // e liberar o Pro automaticamente quando o Pix é confirmado.
+      donoEmail: usuarioAtual.email || "",
       criadoEm: firebase.firestore.FieldValue.serverTimestamp()
     };
     // Loja nova nasce no plano gratuito. Na edição, o plano não é
@@ -472,9 +564,10 @@ btnAdicionarManual.addEventListener("click", async () => {
   const nome = manualNome.value.trim();
   if (!nome) { alert("Digite o nome do cliente."); return; }
   // Limite do plano gratuito: no máximo 10 clientes por dia.
-  if (planoAtual() === "gratis" && clientesHoje() >= limiteGratis()) {
+  // Pro expirado conta como gratuito (proAtivo() exige expiração futura).
+  if (!proAtivo() && clientesHoje() >= limiteGratis()) {
     alert("Limite do plano gratuito atingido (" + limiteGratis() +
-      " clientes por dia). Assine o Pro para continuar adicionando.");
+      " clientes por dia). Pague com Pix R$ 24,90 para liberar o Pro por 30 dias.");
     planosCard.classList.remove("hidden");
     planosCard.scrollIntoView({ behavior: "smooth" });
     return;

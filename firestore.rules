@@ -15,6 +15,8 @@ service cloud.firestore {
 
       // Só o dono pode CRIAR a loja, e o dono tem que ser ele mesmo.
       // Se o campo plano vier, tem que ser "gratis" (loja nova nasce grátis).
+      // O campo pagamentoPixTxid não pode vir na criação: só o backend
+      // (Cloud Function) grava ele, quando gera a cobrança Pix.
       allow create: if request.auth != null
         && request.auth.uid == lojaId
         && request.resource.data.donoUid == request.auth.uid
@@ -25,17 +27,25 @@ service cloud.firestore {
         && request.resource.data.tempoMedio >= 1
         && request.resource.data.tempoMedio <= 240
         && (!("plano" in request.resource.data)
-          || request.resource.data.plano == "gratis");
+          || request.resource.data.plano == "gratis")
+        && (!("pagamentoPixTxid" in request.resource.data)
+          || request.resource.data.pagamentoPixTxid == null);
 
       // Só o dono pode ATUALIZAR ou APAGAR a própria loja.
-      // O dono NÃO pode mudar o plano: o campo plano tem que continuar
-      // igual ao que já estava (o Pro só é ativado manualmente pelo
-      // dono do QFila no Console do Firebase). Lojas antigas, sem o
-      // campo plano, valem como "gratis".
+      // O dono NÃO pode mudar o plano, a expiração nem o txid do Pix
+      // pendente: esses três campos têm que continuar iguais ao que
+      // já estava (o Pro só é ativado/renovado pelo backend, via
+      // webhook da Efí, que usa o Admin SDK e ignora estas regras).
+      // Lojas antigas, sem os campos, valem como "gratis", sem
+      // expiração e sem Pix pendente.
       allow update: if request.auth != null
         && request.auth.uid == resource.data.donoUid
         && request.resource.data.get("plano", "gratis")
-          == resource.data.get("plano", "gratis");
+          == resource.data.get("plano", "gratis")
+        && request.resource.data.get("planoExpiraEm", null)
+          == resource.data.get("planoExpiraEm", null)
+        && request.resource.data.get("pagamentoPixTxid", null)
+          == resource.data.get("pagamentoPixTxid", null);
       allow delete: if request.auth != null
         && request.auth.uid == resource.data.donoUid;
     }
