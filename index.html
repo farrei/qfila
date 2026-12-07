@@ -31,7 +31,7 @@
       </div>
     </header>
 
-    <div class="card">
+    <div id="user-bar" class="card user-bar hidden">
       <p class="muted small" style="margin:0">
         <span id="usuario-logado"></span>
         <button id="btn-sair" class="btn-ghost hidden" style="padding:6px 12px;font-size:0.85rem;margin-left:8px">Sair</button>
@@ -39,7 +39,8 @@
     </div>
 
     <!-- ============ AUTENTICAÇÃO ============ -->
-    <section id="auth-card" class="card">
+    <section id="auth-card" class="card login-card">
+      <span class="badge-dono">PAINEL DO DONO</span>
       <h2 id="auth-titulo">Entrar no painel</h2>
       <p class="desc">Use o e-mail e a senha da conta do dono da loja.</p>
       <div id="auth-erro" class="erro hidden"></div>
@@ -117,7 +118,9 @@
       <h3 style="margin-top:24px">Fila agora</h3>
       <div class="btn-row">
         <button id="btn-chamar" class="btn-primary">Chamar próximo</button>
+        <button id="btn-testar-som" class="btn-ghost" type="button">🔊 Testar som</button>
       </div>
+      <p class="muted small">O som só toca depois que você toca na tela — é uma regra do navegador.</p>
       <ul id="lista-fila" class="fila" style="margin-top:14px"></ul>
       <p id="fila-vazia" class="vazio">Fila vazia. Ninguém aguardando no momento.</p>
 

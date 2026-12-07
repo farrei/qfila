@@ -19,6 +19,7 @@ const tempoEstimado = $("tempo-estimado");
 const seuNome = $("seu-nome");
 const listaFrente = $("lista-frente");
 const btnSairFila = $("btn-sair-fila");
+const btnTestarSomCliente = $("btn-testar-som-cliente");
 
 const params = new URLSearchParams(location.search);
 const lojaId = (params.get("loja") || "").trim();
@@ -47,30 +48,50 @@ function beep(freq, inicio, duracao) {
   if (!audioCtx) return;
   const osc = audioCtx.createOscillator();
   const ganho = audioCtx.createGain();
-  osc.type = "sine";
+  osc.type = "triangle";
   osc.frequency.value = freq;
   osc.connect(ganho);
   ganho.connect(audioCtx.destination);
   const t = audioCtx.currentTime + inicio;
   ganho.gain.setValueAtTime(0.0001, t);
-  ganho.gain.exponentialRampToValueAtTime(0.25, t + 0.02);
+  ganho.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
   ganho.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
   osc.start(t);
   osc.stop(t + duracao + 0.05);
+}
+
+function vibrar(padrao) {
+  if (navigator.vibrate) { try { navigator.vibrate(padrao); } catch (e) { /* sem vibração */ } }
 }
 
 function somFaltaUm() {
   // Dois bipes curtos: 880 Hz, 880 Hz
   beep(880, 0, 0.18);
   beep(880, 0.25, 0.18);
+  vibrar([150, 100, 150]);
 }
 
 function somSuaVez() {
-  // Padrão mais longo: 660, 880, 1320 Hz
+  // Padrão mais longo: 660, 880, 1320 Hz — repetido duas vezes
   beep(660, 0, 0.22);
   beep(880, 0.28, 0.22);
   beep(1320, 0.56, 0.4);
+  beep(660, 1.2, 0.22);
+  beep(880, 1.48, 0.22);
+  beep(1320, 1.76, 0.4);
+  vibrar([200, 100, 200, 100, 400]);
 }
+
+// Desbloqueia o áudio no primeiro toque em qualquer lugar da página.
+// Depois de recarregar, o cliente mantém o lugar pelo localStorage, mas o
+// AudioContext só volta a existir com um gesto do usuário — sem isso o
+// beep() ficava silencioso quando chegava a vez dele.
+function desbloquearAudioNoPrimeiroToque() {
+  const desbloquear = () => garantirAudio();
+  document.addEventListener("pointerdown", desbloquear, { once: true });
+  document.addEventListener("click", desbloquear, { once: true });
+}
+desbloquearAudioNoPrimeiroToque();
 
 // ---------- Erro ----------
 function mostrarErro(msg) {
@@ -162,6 +183,15 @@ function mostrarStatus() {
   entrarBox.classList.add("hidden");
   statusBox.classList.remove("hidden");
   seuNome.textContent = "Você entrou como " + meuNome;
+}
+
+// Botão de teste de som: toca o alerta da vez, para o cliente conferir
+// o volume antes de chegar a vez dele.
+if (btnTestarSomCliente) {
+  btnTestarSomCliente.addEventListener("click", () => {
+    garantirAudio();
+    somSuaVez();
+  });
 }
 
 // ---------- Fila em tempo real ----------

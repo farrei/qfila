@@ -2,11 +2,11 @@
 
 :root {
   --bg: #09090b;
-  --panel: #111116;
-  --panel-2: #18181f;
-  --border: #26262e;
+  --panel: #14141d;
+  --panel-2: #1e1e2a;
+  --border: #3a3a46;
   --text: #fafafa;
-  --muted: #a1a1aa;
+  --muted: #c9c9d1;
   --indigo: #6366f1;
   --violet: #8b5cf6;
   --green: #22c55e;
@@ -19,7 +19,10 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(99, 102, 241, 0.22), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 100% 100%, rgba(139, 92, 246, 0.14), transparent 60%),
+    var(--bg);
   color: var(--text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
   line-height: 1.5;
@@ -39,10 +42,10 @@ header.topo {
   gap: 12px;
   padding: 18px 0 8px;
 }
-header.topo .logo { flex-shrink: 0; }
-header.topo h1 { margin: 0; font-size: 1.7rem; letter-spacing: -0.5px; }
+header.topo .logo { flex-shrink: 0; width: 56px; height: 56px; filter: drop-shadow(0 4px 16px rgba(99, 102, 241, 0.55)); }
+header.topo h1 { margin: 0; font-size: 2rem; font-weight: 800; letter-spacing: -0.5px; }
 header.topo h1 span { color: var(--indigo); }
-header.topo p { margin: 0; color: var(--muted); font-size: 0.92rem; }
+header.topo p { margin: 0; color: #d4d4d8; font-size: 1rem; }
 
 .card {
   background: var(--panel);
@@ -54,6 +57,50 @@ header.topo p { margin: 0; color: var(--muted); font-size: 0.92rem; }
 .card h2 { margin: 0 0 6px; font-size: 1.2rem; }
 .card h3 { margin: 0 0 10px; font-size: 1.05rem; }
 .card p.desc { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; }
+
+/* ---------- Cartão de login (visual premium) ---------- */
+.login-card {
+  position: relative;
+  background: linear-gradient(180deg, #17171f, #121218);
+  border: 1px solid #45455a;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  padding: 28px;
+  overflow: hidden;
+}
+.login-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--indigo), var(--violet));
+}
+.login-card h2 { font-size: 1.5rem; }
+.login-card label { color: #e4e4e7; }
+.login-card p.desc { color: #c9c9d1; }
+.badge-dono {
+  display: inline-block;
+  background: var(--indigo);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+/* Barra do usuário logado: fina, sem cartão vazio */
+.user-bar {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 4px 0;
+  margin: 8px 0 0;
+  color: #e4e4e7;
+}
+.user-bar p { color: #e4e4e7; }
 
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }
@@ -73,14 +120,14 @@ input, select {
   width: 100%;
   padding: 12px;
   border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--panel-2);
+  border: 1px solid #4b4b58;
+  background: #23232f;
   color: var(--text);
   font-size: 1rem;
   outline: none;
 }
 input:focus, select:focus { border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.25); }
-input::placeholder { color: #71717a; }
+input::placeholder { color: #9a9aa5; }
 
 /* ---------- Botões ---------- */
 button {
@@ -100,12 +147,16 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   color: #fff;
   width: 100%;
   margin-top: 14px;
+  box-shadow: 0 8px 24px rgba(99, 102, 241, 0.45);
+  padding: 14px 18px;
+  font-size: 1.05rem;
+  letter-spacing: 0.2px;
 }
 .btn-primary:hover { filter: brightness(1.1); }
 
 .btn-ghost {
   background: transparent;
-  border: 1px solid var(--border);
+  border: 1px solid #4b4b58;
   color: var(--text);
 }
 .btn-danger {

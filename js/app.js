@@ -14,6 +14,7 @@ const authBotao = $("auth-botao");
 const authAlternar = $("auth-alternar");
 const btnSair = $("btn-sair");
 const usuarioLogado = $("usuario-logado");
+const userBar = $("user-bar");
 
 const lojaNome = $("loja-nome");
 const lojaTipo = $("loja-tipo");
@@ -37,6 +38,7 @@ const chamadoAgora = $("chamado-agora");
 const chamadoNome = $("chamado-nome");
 const btnFinalizar = $("btn-finalizar");
 const btnChamar = $("btn-chamar");
+const btnTestarSom = $("btn-testar-som");
 const listaFila = $("lista-fila");
 const filaVazia = $("fila-vazia");
 const manualNome = $("manual-nome");
@@ -79,6 +81,46 @@ function minutosAtras(timestamp) {
 }
 function primeiroNome(nome) {
   return (nome || "").trim().split(" ")[0] || nome;
+}
+
+// ---------- Áudio do dono (Web Audio API) ----------
+// O som é disparado a partir do clique em "Chamar próximo" (gesto do
+// usuário), que é o que o navegador exige para liberar o áudio.
+let audioCtxDono = null;
+function garantirAudio() {
+  if (!audioCtxDono) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtxDono = new AC();
+  }
+  if (audioCtxDono && audioCtxDono.state === "suspended") audioCtxDono.resume();
+}
+function beepDono(freq, inicio, duracao) {
+  if (!audioCtxDono) return;
+  const osc = audioCtxDono.createOscillator();
+  const ganho = audioCtxDono.createGain();
+  osc.type = "triangle";
+  osc.frequency.value = freq;
+  osc.connect(ganho);
+  ganho.connect(audioCtxDono.destination);
+  const t = audioCtxDono.currentTime + inicio;
+  ganho.gain.setValueAtTime(0.0001, t);
+  ganho.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+  ganho.gain.exponentialRampToValueAtTime(0.0001, t + duracao);
+  osc.start(t);
+  osc.stop(t + duracao + 0.05);
+}
+function somChamada() {
+  // Padrão de chamada: 880, 1175, 880 Hz
+  beepDono(880, 0, 0.22);
+  beepDono(1175, 0.28, 0.22);
+  beepDono(880, 0.56, 0.4);
+  if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) { /* sem vibração */ } }
+}
+if (btnTestarSom) {
+  btnTestarSom.addEventListener("click", () => {
+    garantirAudio();
+    somChamada();
+  });
 }
 
 // URL do cliente: funciona no GitHub Pages (subpasta) e no Vercel,
@@ -306,6 +348,7 @@ async function removerCliente(cliente) {
 }
 
 btnChamar.addEventListener("click", async () => {
+  garantirAudio(); // libera o som a partir deste clique
   const aguardando = filaAtual.filter((c) => c.status === "aguardando");
   if (aguardando.length === 0) return;
   const proximo = aguardando[0];
@@ -316,6 +359,7 @@ btnChamar.addEventListener("click", async () => {
         status: "chamado",
         chamadoEm: firebase.firestore.FieldValue.serverTimestamp()
       });
+    somChamada(); // aviso sonoro: próximo cliente chamado
   } catch (e) {
     alert("Não foi possível chamar. Tente de novo.");
     btnChamar.disabled = false;
@@ -362,10 +406,12 @@ auth.onAuthStateChanged(async (user) => {
     painelCard.classList.add("hidden");
     btnSair.classList.add("hidden");
     usuarioLogado.textContent = "";
+    if (userBar) userBar.classList.add("hidden"); // barra vazia fica escondida
     return;
   }
   usuarioLogado.textContent = "Logado como " + user.email;
   btnSair.classList.remove("hidden");
+  if (userBar) userBar.classList.remove("hidden");
   authCard.classList.add("hidden");
   await carregarLoja(user.uid);
 });
