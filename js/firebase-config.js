@@ -13,14 +13,15 @@
    Depois de colar, NÃO precisa mudar mais nada. O app já funciona.
    ========================================================================== */
 
-// COLE SEU firebaseConfig AQUI — substitua os valores abaixo pelos seus:
+// Configuração do projeto Firebase "qfila" (criado em 07/12/2026).
+// Chaves do app Web registradas no Firebase Console.
 const firebaseConfig = {
-  apiKey: "SUA_API_KEY",
-  authDomain: "SEU_PROJETO.firebaseapp.com",
-  projectId: "SEU_PROJETO",
-  storageBucket: "SEU_PROJETO.appspot.com",
-  messagingSenderId: "SEU_SENDER_ID",
-  appId: "SEU_APP_ID"
+  apiKey: "AIzaSyAJKC3vyidnefYFLfKITAMipqiViirHHys",
+  authDomain: "qfila-2a1d8.firebaseapp.com",
+  projectId: "qfila-2a1d8",
+  storageBucket: "qfila-2a1d8.firebasestorage.app",
+  messagingSenderId: "770057968736",
+  appId: "1:770057968736:web:dadabd3b328d555180f705"
 };
 
 // Não edite nada abaixo desta linha.
