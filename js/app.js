@@ -44,6 +44,16 @@ const filaVazia = $("fila-vazia");
 const manualNome = $("manual-nome");
 const btnAdicionarManual = $("btn-adicionar-manual");
 
+// ---------- Plano ----------
+const planoCard = $("plano-card");
+const planoNome = $("plano-nome");
+const planoUso = $("plano-uso");
+const btnVerPlanos = $("btn-ver-planos");
+const planosCard = $("planos-card");
+const btnAssinarMensal = $("btn-assinar-mensal");
+const btnAssinarAnual = $("btn-assinar-anual");
+const btnFecharPlanos = $("btn-fechar-planos");
+
 let modoCadastro = false;
 let usuarioAtual = null;
 let lojaAtual = null; // { id, nome, tipo, tempoMedio }
@@ -81,6 +91,66 @@ function minutosAtras(timestamp) {
 }
 function primeiroNome(nome) {
   return (nome || "").trim().split(" ")[0] || nome;
+}
+
+// ---------- Planos ----------
+// Limite do plano gratuito (vem de js/planos-config.js; 10 se falhar).
+function limiteGratis() {
+  return (typeof LIMITE_GRATIS_DIA !== "undefined") ? LIMITE_GRATIS_DIA : 10;
+}
+function planoAtual() {
+  return (lojaAtual && lojaAtual.plano === "pro") ? "pro" : "gratis";
+}
+// Verifica se um timestamp do Firestore é de hoje (data local).
+function ehHoje(timestamp) {
+  if (!timestamp || !timestamp.toDate) return false;
+  const d = timestamp.toDate();
+  const hoje = new Date();
+  return d.getFullYear() === hoje.getFullYear()
+    && d.getMonth() === hoje.getMonth()
+    && d.getDate() === hoje.getDate();
+}
+// Quantos clientes entraram na fila hoje (docs já carregados em tempo real).
+function clientesHoje() {
+  return filaAtual.filter((c) => ehHoje(c.entrouEm)).length;
+}
+function renderPlano() {
+  if (!lojaAtual || !planoCard) return;
+  const pro = planoAtual() === "pro";
+  planoNome.textContent = pro ? "Plano Pro" : "Plano Grátis";
+  planoUso.textContent = pro
+    ? "Clientes hoje: ilimitado"
+    : clientesHoje() + " de " + limiteGratis() + " clientes hoje";
+}
+function abrirLinkPagamento(link) {
+  if (!link || link.indexOf("COLE_AQUI") !== -1) {
+    alert("Link de pagamento ainda não configurado — fale com o dono do QFila.");
+    return;
+  }
+  window.open(link, "_blank");
+}
+if (btnVerPlanos) {
+  btnVerPlanos.addEventListener("click", () => {
+    planosCard.classList.remove("hidden");
+    planosCard.scrollIntoView({ behavior: "smooth" });
+  });
+}
+if (btnFecharPlanos) {
+  btnFecharPlanos.addEventListener("click", () => {
+    planosCard.classList.add("hidden");
+  });
+}
+if (btnAssinarMensal) {
+  btnAssinarMensal.addEventListener("click", () => {
+    abrirLinkPagamento(
+      (typeof LINK_ASSINATURA_MENSAL !== "undefined") ? LINK_ASSINATURA_MENSAL : "");
+  });
+}
+if (btnAssinarAnual) {
+  btnAssinarAnual.addEventListener("click", () => {
+    abrirLinkPagamento(
+      (typeof LINK_ASSINATURA_ANUAL !== "undefined") ? LINK_ASSINATURA_ANUAL : "");
+  });
 }
 
 // ---------- Áudio do dono (Web Audio API) ----------
@@ -182,13 +252,17 @@ async function carregarLoja(uid) {
     lojaAtual = null;
     setupCard.classList.remove("hidden");
     painelCard.classList.add("hidden");
+    if (planoCard) planoCard.classList.add("hidden");
+    if (planosCard) planosCard.classList.add("hidden");
     setupTitulo.textContent = "Configure sua loja";
     return;
   }
   lojaAtual = { id: doc.id, ...doc.data() };
   setupCard.classList.add("hidden");
   painelCard.classList.remove("hidden");
+  if (planoCard) planoCard.classList.remove("hidden");
   renderPainelLoja();
+  renderPlano();
   ouvirFila(uid);
 }
 
@@ -216,6 +290,7 @@ btnEditarLoja.addEventListener("click", () => {
   setupTitulo.textContent = "Editar sua loja";
   setupCard.classList.remove("hidden");
   painelCard.classList.add("hidden");
+  if (planoCard) planoCard.classList.add("hidden");
   setupCard.scrollIntoView({ behavior: "smooth" });
 });
 
@@ -232,13 +307,17 @@ setupBotao.addEventListener("click", async () => {
   setupBotao.disabled = true;
   setupBotao.textContent = "Salvando...";
   try {
-    await db.collection("lojas").doc(usuarioAtual.uid).set({
+    const dados = {
       nome: nome,
       tipo: tipo,
       tempoMedio: tempoMedio,
       donoUid: usuarioAtual.uid,
       criadoEm: firebase.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
+    };
+    // Loja nova nasce no plano gratuito. Na edição, o plano não é
+    // tocado — uma loja Pro não pode voltar a ser gratuita por aqui.
+    if (!lojaAtual) dados.plano = "gratis";
+    await db.collection("lojas").doc(usuarioAtual.uid).set(dados, { merge: true });
     esconderErro(setupErro);
     await carregarLoja(usuarioAtual.uid);
   } catch (e) {
@@ -285,6 +364,7 @@ function renderFila() {
   const chamado = filaAtual.find((c) => c.status === "chamado");
 
   totalAguardando.textContent = aguardando.length;
+  renderPlano(); // atualiza "X de 10 clientes hoje" conforme a fila muda
 
   if (chamado) {
     chamadoAgora.classList.remove("hidden");
@@ -391,6 +471,14 @@ btnFinalizar.addEventListener("click", async () => {
 btnAdicionarManual.addEventListener("click", async () => {
   const nome = manualNome.value.trim();
   if (!nome) { alert("Digite o nome do cliente."); return; }
+  // Limite do plano gratuito: no máximo 10 clientes por dia.
+  if (planoAtual() === "gratis" && clientesHoje() >= limiteGratis()) {
+    alert("Limite do plano gratuito atingido (" + limiteGratis() +
+      " clientes por dia). Assine o Pro para continuar adicionando.");
+    planosCard.classList.remove("hidden");
+    planosCard.scrollIntoView({ behavior: "smooth" });
+    return;
+  }
   btnAdicionarManual.disabled = true;
   try {
     await db.collection("lojas").doc(lojaAtual.id).collection("fila").add({
@@ -413,6 +501,8 @@ auth.onAuthStateChanged(async (user) => {
     authCard.classList.remove("hidden");
     setupCard.classList.add("hidden");
     painelCard.classList.add("hidden");
+    if (planoCard) planoCard.classList.add("hidden");
+    if (planosCard) planosCard.classList.add("hidden");
     btnSair.classList.add("hidden");
     usuarioLogado.textContent = "";
     if (userBar) userBar.classList.add("hidden"); // barra vazia fica escondida

@@ -150,6 +150,29 @@ header.topo p { margin: 0; color: #d4d4d8; font-size: 1rem; }
   margin: 0;
 }
 
+/* ---------- Planos ---------- */
+.plano-card strong { font-size: 1.1rem; }
+.planos-comparacao {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 12px 0;
+}
+.plano-opcao {
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+.plano-opcao.destaque {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 1px var(--indigo);
+}
+.plano-opcao h3 { margin: 0 0 4px; }
+.plano-opcao .preco { font-size: 1.3rem; font-weight: 800; margin: 4px 0 10px; }
+.plano-opcao ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: 0.95rem; }
+.plano-opcao ul li { margin: 4px 0; }
+
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }
 .center { text-align: center; }
@@ -418,6 +441,7 @@ body.alerta-sua-vez .posicao-grande {
   .tipos figure { height: 84px; }
   .fila .info { flex: 1 1 calc(100% - 52px); }
   .fila .fila-meta { flex: 1 1 100%; justify-content: flex-end; margin-left: 50px; }
+  .planos-comparacao { grid-template-columns: 1fr; }
   #plaquinha img { width: 200px; height: 200px; }
 }
 

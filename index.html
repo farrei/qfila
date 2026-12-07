@@ -153,9 +153,49 @@
       </div>
     </section>
 
+    <!-- ============ SEU PLANO ============ -->
+    <section id="plano-card" class="card plano-card hidden">
+      <h2>Seu plano</h2>
+      <p><strong id="plano-nome">Plano Grátis</strong></p>
+      <p id="plano-uso" class="desc">0 de 10 clientes hoje</p>
+      <button id="btn-ver-planos" class="btn-ghost" type="button">Ver planos / Assinar Pro</button>
+    </section>
+
+    <!-- ============ PLANOS ============ -->
+    <section id="planos-card" class="card planos-card hidden">
+      <h2>Planos</h2>
+      <p class="desc">Escolha o plano da sua loja. O pagamento é feito por link de assinatura (Pix, boleto ou cartão).</p>
+      <div class="planos-comparacao">
+        <div class="plano-opcao">
+          <h3>Grátis</h3>
+          <p class="preco">R$ 0</p>
+          <ul>
+            <li>1 loja</li>
+            <li>Até 10 clientes por dia</li>
+          </ul>
+        </div>
+        <div class="plano-opcao destaque">
+          <h3>Pro</h3>
+          <p class="preco">R$ 24,90/mês</p>
+          <p class="muted small">ou R$ 249/ano (2 meses grátis)</p>
+          <ul>
+            <li>Clientes ilimitados por dia</li>
+            <li>1 loja</li>
+          </ul>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="btn-assinar-mensal" class="btn-primary" type="button">Assinar Pro mensal — R$ 24,90/mês</button>
+        <button id="btn-assinar-anual" class="btn-ghost" type="button">Assinar Pro anual — R$ 249/ano</button>
+      </div>
+      <p class="desc" style="margin-top:14px">Após o pagamento, envie o comprovante para ativar o Pro na sua loja.</p>
+      <button id="btn-fechar-planos" class="btn-ghost" type="button">Fechar</button>
+    </section>
+
     <p class="rodape">Fila organizada por QFila</p>
   </div>
 
+  <script src="js/planos-config.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

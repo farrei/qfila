@@ -14,6 +14,7 @@ service cloud.firestore {
       allow read: if true;
 
       // Só o dono pode CRIAR a loja, e o dono tem que ser ele mesmo.
+      // Se o campo plano vier, tem que ser "gratis" (loja nova nasce grátis).
       allow create: if request.auth != null
         && request.auth.uid == lojaId
         && request.resource.data.donoUid == request.auth.uid
@@ -22,10 +23,20 @@ service cloud.firestore {
         && request.resource.data.nome.size() <= 80
         && request.resource.data.tempoMedio is int
         && request.resource.data.tempoMedio >= 1
-        && request.resource.data.tempoMedio <= 240;
+        && request.resource.data.tempoMedio <= 240
+        && (!("plano" in request.resource.data)
+          || request.resource.data.plano == "gratis");
 
       // Só o dono pode ATUALIZAR ou APAGAR a própria loja.
-      allow update, delete: if request.auth != null
+      // O dono NÃO pode mudar o plano: o campo plano tem que continuar
+      // igual ao que já estava (o Pro só é ativado manualmente pelo
+      // dono do QFila no Console do Firebase). Lojas antigas, sem o
+      // campo plano, valem como "gratis".
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.donoUid
+        && request.resource.data.get("plano", "gratis")
+          == resource.data.get("plano", "gratis");
+      allow delete: if request.auth != null
         && request.auth.uid == resource.data.donoUid;
     }
 

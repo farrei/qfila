@@ -24,14 +24,51 @@ const btnTestarSomCliente = $("btn-testar-som-cliente");
 const params = new URLSearchParams(location.search);
 const lojaId = (params.get("loja") || "").trim();
 
-let loja = null; // { nome, tipo, tempoMedio }
+let loja = null; // { nome, tipo, tempoMedio, plano }
 let meuId = null;
 let meuNome = "";
 let estadoAnterior = ""; // "", "aguardando", "falta-1", "sua-vez"
 let audioCtx = null;
 let unsubscribeFila = null;
+let clientesHojeCount = 0; // clientes que entraram na fila hoje
 
 const CHAVE_LOCAL = "qfila_cliente";
+
+// ---------- Planos ----------
+// Limite do plano gratuito (vem de js/planos-config.js; 10 se falhar).
+function limiteGratis() {
+  return (typeof LIMITE_GRATIS_DIA !== "undefined") ? LIMITE_GRATIS_DIA : 10;
+}
+function planoLoja() {
+  return (loja && loja.plano === "pro") ? "pro" : "gratis";
+}
+function ehHoje(timestamp) {
+  if (!timestamp || !timestamp.toDate) return false;
+  const d = timestamp.toDate();
+  const hoje = new Date();
+  return d.getFullYear() === hoje.getFullYear()
+    && d.getMonth() === hoje.getMonth()
+    && d.getDate() === hoje.getDate();
+}
+const MSG_FILA_CHEIA =
+  "A fila de hoje já está cheia no plano gratuito desta loja. " +
+  "Volte amanhã ou peça ao dono para assinar o Pro.";
+// Bloqueia só a ENTRADA de novos clientes quando o plano gratuito
+// atingiu o limite do dia. Quem já está na fila não é expulso.
+function atualizarLimiteFila() {
+  const cheia = planoLoja() === "gratis" && clientesHojeCount >= limiteGratis();
+  if (cheia && !meuId) {
+    entrarErro.textContent = MSG_FILA_CHEIA;
+    entrarErro.classList.remove("hidden");
+    btnEntrar.disabled = true;
+  } else {
+    if (entrarErro.textContent === MSG_FILA_CHEIA) {
+      entrarErro.textContent = "";
+      entrarErro.classList.add("hidden");
+    }
+    btnEntrar.disabled = false;
+  }
+}
 
 // ---------- Áudio (Web Audio API) ----------
 // O AudioContext só é criado depois do clique em "Entrar na Fila",
@@ -156,6 +193,12 @@ btnEntrar.addEventListener("click", async () => {
     entrarErro.classList.remove("hidden");
     return;
   }
+  // Limite do plano gratuito: no máximo 10 clientes por dia.
+  if (planoLoja() === "gratis" && clientesHojeCount >= limiteGratis()) {
+    entrarErro.textContent = MSG_FILA_CHEIA;
+    entrarErro.classList.remove("hidden");
+    return;
+  }
   garantirAudio(); // libera o som a partir deste clique
   btnEntrar.disabled = true;
   btnEntrar.textContent = "Entrando...";
@@ -204,6 +247,10 @@ function ouvirFila() {
       const ativos = todos.filter((c) => c.status === "aguardando" || c.status === "chamado");
       const eu = ativos.find((c) => c.id === meuId);
 
+      // Quantos clientes entraram hoje (vale para o limite do plano gratuito).
+      clientesHojeCount = todos.filter((c) => ehHoje(c.entrouEm)).length;
+      atualizarLimiteFila();
+
       // Se eu não estou mais na lista (finalizado/removido), volta para o início.
       if (meuId && !eu) {
         const fuiAtendido = todos.find((c) => c.id === meuId && c.status === "finalizado");
@@ -214,6 +261,7 @@ function ouvirFila() {
         statusBox.classList.add("hidden");
         entrarBox.classList.remove("hidden");
         clienteNome.value = "";
+        atualizarLimiteFila(); // a fila pode estar cheia para uma nova entrada
         if (fuiAtendido) {
           entrarErro.textContent = "Seu atendimento foi finalizado. Obrigado!";
           entrarErro.classList.remove("hidden");

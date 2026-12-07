@@ -18,6 +18,7 @@ Custo: **R$ 0,00** nos planos gratuitos do Firebase e do GitHub Pages / Vercel.
 | `js/firebase-config.js` | **Único lugar com as chaves do Firebase — é só colar o `firebaseConfig` aqui** |
 | `js/app.js` | Lógica do painel do dono (Auth + Firestore em tempo real) |
 | `js/cliente.js` | Lógica da tela do cliente (posição, alertas visuais e sonoros) |
+| `js/planos-config.js` | **Planos e pagamento: limite do gratuito e links de assinatura (Asaas ou outro provedor)** |
 | `firestore.rules` | Regras de segurança prontas para copiar e colar no Firebase |
 
 ## Como funciona
@@ -34,6 +35,7 @@ lojas/{uid-do-dono}
   nome: string
   tipo: string (Barbearia, Pet Shop, Lava-rápido, Salão de Beleza, Clínica, Outro)
   tempoMedio: number (minutos)
+  plano: "gratis" | "pro" (loja nova nasce "gratis"; só o dono do QFila muda, no Console)
   donoUid: string
   criadoEm: timestamp
 
@@ -43,6 +45,29 @@ lojas/{uid-do-dono}
     entrouEm: timestamp
     chamadoEm: timestamp (só quando é chamado)
 ```
+
+## Planos e pagamento
+
+| Plano | Preço | O que inclui |
+|---|---|---|
+| **Grátis** | R$ 0 | 1 loja, até **10 clientes por dia** |
+| **Pro** | R$ 24,90/mês ou R$ 249/ano (2 meses grátis) | Clientes **ilimitados** por dia |
+
+Toda loja nova nasce no plano Grátis. Quando o limite de 10 clientes por dia é atingido, o dono não consegue adicionar mais clientes manualmente e novos clientes não conseguem entrar na fila — a tela avisa e mostra os planos. Quem já está na fila não é expulso.
+
+### Como ligar a cobrança (dono do QFila)
+
+**Opção recomendada — Asaas:** o Asaas é feito para SaaS no Brasil e cobra Pix, boleto e cartão recorrente. No painel do Asaas, crie uma assinatura mensal de R$ 24,90 e outra anual de R$ 249,00, copie o link de cada uma e cole em `js/planos-config.js` (`LINK_ASSINATURA_MENSAL` e `LINK_ASSINATURA_ANUAL`). Se preferir outro provedor, dá para usar PagSeguro, Stripe ou Efí — o app só precisa do link da assinatura.
+
+**Opção mais simples, sem gateway — Pix manual mensal:** o dono da loja paga todo mês via Pix para a chave do Rafael, envia o comprovante (WhatsApp/e-mail) e o Rafael ativa o Pro manualmente (abaixo). Não precisa de nenhuma conta em provedor de pagamento para começar.
+
+Depois de colar os links, suba o `js/planos-config.js` no GitHub como os outros arquivos.
+
+### Como ativar o Pro manualmente
+
+No Console do Firebase → Firestore Database → coleção `lojas` → documento da loja (o UID do dono) → edite o campo `plano` para `"pro"` e salve. Para voltar ao Grátis, mude de volta para `"gratis"`. O dono da loja **não** consegue mudar o próprio plano: as regras do Firestore (`firestore.rules`) bloqueiam isso — só quem tem acesso ao Console consegue.
+
+> **Atenção:** a ativação do Pro nesta versão é manual. A ativação automática depois do pagamento (o provedor avisar o app que o pagamento foi confirmado) precisa de um pequeno backend/webhook e **não** está incluída aqui.
 
 ## Checklist — do zero até o ar (para iniciante)
 
