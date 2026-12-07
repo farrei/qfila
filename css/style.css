@@ -73,7 +73,7 @@ a:hover { color: var(--violet); }
 }
 
 /* ---------- Layout ---------- */
-.container { max-width: 880px; margin: 0 auto; padding: 16px; }
+.container { max-width: 1020px; margin: 0 auto; padding: 16px; }
 .container.narrow { max-width: 560px; }
 
 header.topo {
@@ -98,14 +98,92 @@ header.topo p { margin: 0; color: #d4d4d8; font-size: 1rem; }
 .card h3 { margin: 0 0 10px; font-size: 1.05rem; }
 .card p.desc { color: var(--muted); margin: 0 0 14px; font-size: 0.95rem; }
 
-/* ---------- Cartão de login (visual premium) ---------- */
+/* ---------- Login: hero dividido + cartão em vidro ---------- */
+.login-layout {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 36px;
+  align-items: start;
+  margin: 10px 0 6px;
+}
+
+.hero { padding: 14px 4px 0; animation: fadeUp 0.6s ease both; }
+.hero-foto {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  height: 220px;
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
+}
+.hero-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-foto::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.05) 35%, rgba(9, 9, 11, 0.88) 100%);
+}
+.hero-selo {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 1;
+  background: rgba(9, 9, 11, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 7px 12px;
+  border-radius: 999px;
+}
+.hero h2 {
+  margin: 20px 0 10px;
+  font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+  line-height: 1.08;
+  letter-spacing: -1px;
+  font-weight: 800;
+}
+.hero h2 span {
+  background: linear-gradient(90deg, var(--indigo), var(--violet));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero-sub { color: #d4d4d8; font-size: 1.05rem; line-height: 1.55; margin: 0; }
+.hero-beneficios { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 14px; }
+.hero-beneficios li { display: flex; gap: 12px; align-items: flex-start; }
+.hero-beneficios .check {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--indigo), var(--violet));
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2px;
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.45);
+}
+.hero-beneficios strong { display: block; font-size: 1rem; line-height: 1.3; }
+.hero-beneficios span span { display: block; color: var(--muted); font-size: 0.9rem; line-height: 1.45; margin-top: 2px; }
+
+/* ---------- Cartão de login (vidro premium) ---------- */
 .login-card {
   position: relative;
-  background: linear-gradient(180deg, #17171f, #121218);
-  border: 1px solid #45455a;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-  padding: 28px;
+  background: linear-gradient(180deg, rgba(23, 23, 31, 0.82), rgba(18, 18, 24, 0.88));
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(139, 92, 246, 0.35);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(99, 102, 241, 0.12);
+  padding: 32px;
   overflow: hidden;
+  animation: fadeUp 0.6s ease 0.08s both;
 }
 .login-card::before {
   content: "";
@@ -116,9 +194,77 @@ header.topo p { margin: 0; color: #d4d4d8; font-size: 1rem; }
   height: 3px;
   background: linear-gradient(90deg, var(--indigo), var(--violet));
 }
-.login-card h2 { font-size: 1.5rem; }
-.login-card label { color: #e4e4e7; }
+.login-card h2 { font-size: 1.5rem; letter-spacing: -0.5px; }
+.login-card label {
+  color: #e4e4e7;
+  text-transform: uppercase;
+  font-size: 0.72rem;
+  letter-spacing: 1.4px;
+  margin: 18px 0 6px;
+}
 .login-card p.desc { color: #c9c9d1; }
+
+/* Campos com ícone dentro e botão mostrar/ocultar senha */
+.campo { position: relative; }
+.campo svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  color: #a1a1aa;
+  pointer-events: none;
+}
+.campo input {
+  height: 52px;
+  padding: 0 92px 0 46px;
+  border-radius: 12px;
+  border: 1px solid #55556a;
+  background: rgba(35, 35, 47, 0.85);
+}
+.campo input:focus {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.3), 0 8px 24px rgba(99, 102, 241, 0.2);
+}
+.mostrar-senha {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--indigo);
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 8px 10px;
+}
+.mostrar-senha:hover { filter: brightness(1.2); }
+
+/* Botão primário do login: mais alto, com elevação no hover */
+.login-card .btn-primary {
+  height: 52px;
+  font-weight: 800;
+  margin-top: 20px;
+  box-shadow: 0 12px 32px rgba(99, 102, 241, 0.5);
+  transition: filter 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.login-card .btn-primary:hover { filter: brightness(1.12); transform: translateY(-1px); }
+
+/* Divisor "ou" + botão secundário criar conta */
+.divisor { display: flex; align-items: center; gap: 12px; margin: 20px 0 4px; color: var(--muted); font-size: 0.85rem; }
+.divisor::before, .divisor::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+.btn-secundario { width: 100%; margin-top: 10px; padding: 13px 18px; }
+.btn-secundario:hover { border-color: var(--indigo); }
+.confianca { margin: 18px 0 0; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero, .login-card { animation: none; }
+}
 .badge-dono {
   display: inline-block;
   background: var(--indigo);
@@ -456,6 +602,13 @@ body.alerta-sua-vez .posicao-grande {
 }
 
 /* ---------- Responsivo ---------- */
+@media (max-width: 760px) {
+  .login-layout { grid-template-columns: 1fr; gap: 20px; }
+  .hero { padding-top: 4px; }
+  .hero-foto { height: 180px; }
+  .hero h2 { font-size: 1.8rem; margin-top: 16px; }
+  .login-card { padding: 26px 20px; }
+}
 @media (max-width: 600px) {
   .container { padding: 12px; }
   header.topo h1 { font-size: 1.4rem; }
@@ -474,7 +627,7 @@ body.alerta-sua-vez .posicao-grande {
 
 /* ---------- Impressão: só a plaquinha ---------- */
 @media print {
-  .fundo-fotos, .tipos { display: none; }
+  .fundo-fotos, .tipos, .hero { display: none; }
   body { background: #fff; }
   body * { visibility: hidden; }
   #plaquinha, #plaquinha * { visibility: visible; }

@@ -40,6 +40,53 @@
       </div>
     </header>
 
+    <div id="user-bar" class="card user-bar hidden">
+      <p class="muted small" style="margin:0">
+        <span id="usuario-logado"></span>
+        <button id="btn-sair" class="btn-ghost hidden" style="padding:10px 16px;font-size:0.95rem;margin-left:8px">Sair</button>
+      </p>
+    </div>
+
+    <!-- ============ LOGIN: HERO + AUTENTICAÇÃO ============ -->
+    <div class="login-layout">
+      <section class="hero" aria-label="Sobre o QFila">
+        <div class="hero-foto">
+          <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=80&auto=format&fit=crop" alt="Barbeiro atendendo um cliente em uma barbearia">
+          <span class="hero-selo">Para barbearias, pet shops e mais</span>
+        </div>
+        <h2>Sua fila organizada.<br><span>Seus clientes felizes.</span></h2>
+        <p class="hero-sub">O cliente entra na fila pelo QR Code e acompanha tudo em tempo real — sem baixar aplicativo e sem fazer cadastro.</p>
+        <ul class="hero-beneficios">
+          <li><span class="check" aria-hidden="true">✓</span><div><strong>Sem app para o cliente</strong><span>Ele escaneia o QR Code e já está na fila.</span></div></li>
+          <li><span class="check" aria-hidden="true">✓</span><div><strong>Tudo em tempo real</strong><span>Chamou o próximo, a tela do cliente atualiza na hora, com som.</span></div></li>
+          <li><span class="check" aria-hidden="true">✓</span><div><strong>Grátis até 10 clientes por dia</strong><span>Comece de graça e assine o Pro quando quiser, por Pix.</span></div></li>
+        </ul>
+      </section>
+
+      <!-- ============ AUTENTICAÇÃO ============ -->
+      <section id="auth-card" class="card login-card">
+        <span class="badge-dono">PAINEL DO DONO</span>
+        <h2 id="auth-titulo">Entrar no painel</h2>
+        <p class="desc">Use o e-mail e a senha da conta do dono da loja.</p>
+        <div id="auth-erro" class="erro hidden"></div>
+        <label for="auth-email">E-mail</label>
+        <div class="campo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <input id="auth-email" type="email" placeholder="voce@seucomercio.com.br" autocomplete="email">
+        </div>
+        <label for="auth-senha">Senha</label>
+        <div class="campo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input id="auth-senha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+          <button id="btn-mostrar-senha" class="mostrar-senha" type="button">Mostrar</button>
+        </div>
+        <button id="auth-botao" class="btn-primary">Entrar</button>
+        <div class="divisor" aria-hidden="true"><span>ou</span></div>
+        <button id="auth-alternar" class="btn-ghost btn-secundario" type="button">Ainda não tem conta? Criar conta</button>
+        <p class="confianca center small muted">Sem mensalidade no plano Grátis • Cancele quando quiser</p>
+      </section>
+    </div>
+
     <!-- Tipos de comércio: fotos com o nome de cada um -->
     <div class="tipos">
       <figure><img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200&q=80&auto=format&fit=crop" alt="Barbearia"><figcaption>Barbearia</figcaption></figure>
@@ -48,29 +95,6 @@
       <figure><img src="https://images.unsplash.com/photo-1560066984-138dadb4c035?w=1200&q=80&auto=format&fit=crop" alt="Salão de Beleza"><figcaption>Salão de Beleza</figcaption></figure>
     </div>
     <p class="center muted small" style="margin:2px 0 0">Para barbearias, lava-rápidos, pet shops, salões, clínicas e mais.</p>
-
-    <div id="user-bar" class="card user-bar hidden">
-      <p class="muted small" style="margin:0">
-        <span id="usuario-logado"></span>
-        <button id="btn-sair" class="btn-ghost hidden" style="padding:10px 16px;font-size:0.95rem;margin-left:8px">Sair</button>
-      </p>
-    </div>
-
-    <!-- ============ AUTENTICAÇÃO ============ -->
-    <section id="auth-card" class="card login-card">
-      <span class="badge-dono">PAINEL DO DONO</span>
-      <h2 id="auth-titulo">Entrar no painel</h2>
-      <p class="desc">Use o e-mail e a senha da conta do dono da loja.</p>
-      <div id="auth-erro" class="erro hidden"></div>
-      <label for="auth-email">E-mail</label>
-      <input id="auth-email" type="email" placeholder="voce@seucomercio.com.br" autocomplete="email">
-      <label for="auth-senha">Senha</label>
-      <input id="auth-senha" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
-      <button id="auth-botao" class="btn-primary">Entrar</button>
-      <p class="center" style="margin:14px 0 0">
-        <button id="auth-alternar" class="link-btn" type="button">Ainda não tem conta? Criar conta</button>
-      </p>
-    </section>
 
     <!-- ============ CONFIGURAÇÃO DA LOJA ============ -->
     <section id="setup-card" class="card hidden">
@@ -206,5 +230,19 @@
 
   <script src="js/planos-config.js"></script>
   <script src="js/app.js"></script>
+  <script>
+    // Mostrar/ocultar senha (só do login; não mexe em app.js)
+    (function () {
+      var btn = document.getElementById("btn-mostrar-senha");
+      var campo = document.getElementById("auth-senha");
+      if (!btn || !campo) return;
+      btn.addEventListener("click", function () {
+        var mostrar = campo.type === "password";
+        campo.type = mostrar ? "text" : "password";
+        btn.textContent = mostrar ? "Ocultar" : "Mostrar";
+        campo.focus();
+      });
+    })();
+  </script>
 </body>
 </html>
