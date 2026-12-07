@@ -317,6 +317,8 @@ function renderFila() {
     info.appendChild(nomeEl);
     info.appendChild(tempoEl);
 
+    const meta = document.createElement("div");
+    meta.className = "fila-meta";
     const badge = document.createElement("span");
     badge.className = "badge aguardando";
     badge.textContent = "Aguardando";
@@ -329,10 +331,12 @@ function renderFila() {
     btnRemover.addEventListener("click", () => removerCliente(cliente));
     acoes.appendChild(btnRemover);
 
+    meta.appendChild(badge);
+    meta.appendChild(acoes);
+
     li.appendChild(pos);
     li.appendChild(info);
-    li.appendChild(badge);
-    li.appendChild(acoes);
+    li.appendChild(meta);
     listaFila.appendChild(li);
   });
 }
