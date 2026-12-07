@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>QFila — Painel do Dono</title>
   <meta name="description" content="QFila: fila virtual para pequenos comércios. O cliente entra pelo QR Code, sem baixar aplicativo nem fazer cadastro.">
-  <link rel="stylesheet" href="css/style.css?v=18">
+  <link rel="stylesheet" href="css/style.css?v=19">
   <!-- Firebase (compat SDK v10) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -188,7 +188,7 @@
     <!-- ============ PLANOS ============ -->
     <section id="planos-card" class="card planos-card hidden">
       <h2>Planos</h2>
-      <p class="desc">Pague via Pix no checkout seguro. Assim que o pagamento for confirmado, seu Pro libera automaticamente por 30 dias.</p>
+      <p class="desc">Assine o Pro por R$ 24,90 e use clientes ilimitados por 30 dias. Você pode pagar automático com Pix ou pagar manual e enviar o comprovante para o admin ativar.</p>
       <div class="planos-comparacao">
         <div class="plano-opcao">
           <h3>Grátis</h3>
@@ -223,6 +223,24 @@
         <p class="desc"><strong>Aguardando pagamento…</strong> assim que o Pix for confirmado, seu Pro libera automaticamente por 30 dias.</p>
       </div>
       <button id="btn-fechar-planos" class="btn-ghost" type="button">Fechar</button>
+
+      <!-- Pagamento manual + contato com o admin (funciona sem Blaze) -->
+      <div id="manual-area" class="manual-pagamento">
+        <h3>Prefere pagar manual?</h3>
+        <p class="desc">Pague R$ 24,90 com a chave Pix abaixo e envie o comprovante para o admin. Ele confirma o pagamento e ativa seu Pro por 30 dias.</p>
+        <p class="desc"><strong>Chave Pix do QFila:</strong></p>
+        <div class="pix-box">
+          <span id="pix-chave-manual"></span>
+        </div>
+        <div class="btn-row">
+          <button id="btn-copiar-chave-manual" class="btn-ghost" type="button">Copiar chave Pix</button>
+        </div>
+        <div class="btn-row">
+          <button id="btn-enviar-comprovante" class="btn-primary" type="button">Enviar comprovante Pix</button>
+          <button id="btn-falar-admin" class="btn-ghost" type="button">Falar com o admin</button>
+        </div>
+        <p id="manual-aviso" class="desc hidden"></p>
+      </div>
     </section>
 
     <p class="rodape">Fila organizada por QFila</p>

@@ -242,6 +242,98 @@ if (btnCopiarPix) {
   });
 }
 
+// ---------- Pagamento manual + contato com o admin ----------
+const pixChaveManual = $("pix-chave-manual");
+const btnCopiarChaveManual = $("btn-copiar-chave-manual");
+const btnEnviarComprovante = $("btn-enviar-comprovante");
+const btnFalarAdmin = $("btn-falar-admin");
+const manualAviso = $("manual-aviso");
+function copiarTexto(texto) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    return navigator.clipboard.writeText(texto).catch(() => copiarTextoFallback(texto));
+  }
+  return Promise.resolve(copiarTextoFallback(texto));
+}
+function copiarTextoFallback(texto) {
+  const tmp = document.createElement("textarea");
+  tmp.value = texto;
+  document.body.appendChild(tmp);
+  tmp.select();
+  try { document.execCommand("copy"); } catch (e) { /* sem cópia */ }
+  document.body.removeChild(tmp);
+}
+function dadosLojaTexto() {
+  const nome = (lojaAtual && lojaAtual.nome) || "minha loja";
+  const id = (lojaAtual && lojaAtual.id) || "";
+  return { nome, id };
+}
+function abrirContato(assunto, mensagem) {
+  const whats = (typeof CONTATO_ADMIN_WHATSAPP !== "undefined")
+    ? (CONTATO_ADMIN_WHATSAPP || "").replace(/\D/g, "") : "";
+  const email = (typeof CONTATO_ADMIN_EMAIL !== "undefined")
+    ? CONTATO_ADMIN_EMAIL : "";
+  if (whats) {
+    window.open("https://wa.me/" + whats + "?text=" + encodeURIComponent(mensagem), "_blank");
+    return "whats";
+  }
+  if (email) {
+    window.location.href = "mailto:" + email
+      + "?subject=" + encodeURIComponent(assunto)
+      + "&body=" + encodeURIComponent(mensagem + "\n\n(Anexe o comprovante Pix nesta mensagem.)");
+    return "email";
+  }
+  return "";
+}
+// Mostra a chave Pix manual assim que a tela de planos abre.
+function preencherChaveManual() {
+  const chave = (typeof PIX_CHAVE_MANUAL !== "undefined") ? PIX_CHAVE_MANUAL : "";
+  if (pixChaveManual) {
+    pixChaveManual.textContent = (chave && chave.indexOf("COLE_AQUI") === -1)
+      ? chave : "Chave Pix ainda não configurada — fale com o admin.";
+  }
+}
+if (btnVerPlanos) {
+  btnVerPlanos.addEventListener("click", () => { setTimeout(preencherChaveManual, 0); });
+}
+preencherChaveManual();
+if (btnCopiarChaveManual) {
+  btnCopiarChaveManual.addEventListener("click", async () => {
+    const chave = (typeof PIX_CHAVE_MANUAL !== "undefined") ? PIX_CHAVE_MANUAL : "";
+    if (!chave || chave.indexOf("COLE_AQUI") !== -1) {
+      alert("Chave Pix ainda não configurada — fale com o admin.");
+      return;
+    }
+    await copiarTexto(chave);
+    btnCopiarChaveManual.textContent = "Chave Pix copiada!";
+    setTimeout(() => { btnCopiarChaveManual.textContent = "Copiar chave Pix"; }, 2000);
+  });
+}
+if (btnEnviarComprovante) {
+  btnEnviarComprovante.addEventListener("click", () => {
+    if (!lojaAtual) { alert("Configure sua loja primeiro."); return; }
+    const { nome, id } = dadosLojaTexto();
+    const msg = "Olá! Sou dono da loja " + nome + " (ID: " + id + ") no QFila. "
+      + "Paguei o Pro de R$ 24,90 via Pix e estou enviando o comprovante.";
+    const canal = abrirContato("Comprovante Pix — QFila Pro — " + nome, msg);
+    if (!canal) { alert("Contato do admin ainda não configurado."); return; }
+    if (manualAviso) {
+      manualAviso.textContent = canal === "whats"
+        ? "Abrimos o WhatsApp do admin: envie o comprovante Pix na conversa para ativar seu Pro."
+        : "Abrimos seu e-mail para o admin: anexe o comprovante Pix na mensagem para ativar seu Pro.";
+      manualAviso.classList.remove("hidden");
+    }
+  });
+}
+if (btnFalarAdmin) {
+  btnFalarAdmin.addEventListener("click", () => {
+    const { nome, id } = dadosLojaTexto();
+    const msg = "Olá! Preciso de ajuda com minha loja no QFila"
+      + (nome !== "minha loja" ? " (" + nome + ", ID: " + id + ")" : "") + ".";
+    const canal = abrirContato("QFila — ajuda com minha loja", msg);
+    if (!canal) alert("Contato do admin ainda não configurado.");
+  });
+}
+
 // ---------- Áudio do dono (Web Audio API) ----------
 // O som é disparado a partir do clique em "Chamar próximo" (gesto do
 // usuário), que é o que o navegador exige para liberar o áudio.

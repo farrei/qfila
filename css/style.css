@@ -345,6 +345,22 @@ header.topo p { margin: 0; color: #d4d4d8; font-size: 1rem; }
   font-size: 0.85rem;
   color: #e4e4e7;
 }
+.pix-box #pix-chave-manual {
+  display: block;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.85rem;
+  color: #e4e4e7;
+}
+
+/* Pagamento manual + contato com o admin */
+.manual-pagamento {
+  margin-top: 20px;
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  text-align: left;
+}
+.manual-pagamento h3 { margin: 0 0 6px; }
+.manual-pagamento .pix-box { margin: 10px 0; }
 
 .muted { color: var(--muted); }
 .small { font-size: 0.85rem; }

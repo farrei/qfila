@@ -34,3 +34,19 @@ const PRECO_PRO_MENSAL = "R$ 24,90/mês";
 
 // URL da Cloud Function que cria a cobrança Pix na Efí.
 const URL_CRIAR_COBRANCA_PIX = "COLE_AQUI_A_URL_DA_CLOUD_FUNCTION_criarCobrancaPix";
+
+// ---------- Pagamento MANUAL + contato com o admin (sem Blaze) ----------
+// Enquanto o projeto está no plano Spark (sem Cloud Functions), a
+// ativação automática NÃO funciona. O dono paga manual e envia o
+// comprovante; o admin (Rafael) confirma o Pix e ativa o Pro na mão
+// no Firestore (lojas/{uid} → plano="pro", planoExpiraEm = +30 dias).
+
+// Chave Pix do Rafael para receber o pagamento manual do Pro.
+const PIX_CHAVE_MANUAL = "e91f880f-fc7e-46ca-b145-2f17506f730f";
+
+// E-mail do admin do QFila (para dúvidas e envio de comprovante).
+const CONTATO_ADMIN_EMAIL = "felverissimo@gmail.com";
+
+// WhatsApp do admin, só números com DDI+DDD (ex.: "5511999999999").
+// Deixe "" enquanto não tiver o número: o contato cai no e-mail.
+const CONTATO_ADMIN_WHATSAPP = "";
