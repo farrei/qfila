@@ -674,6 +674,7 @@ body.alerta-sua-vez .posicao-grande {
 }
 @media (max-width: 600px) {
   .container { padding: 12px; }
+  .tipos { margin: 18px -12px 2px; padding: 2px 12px 8px; }
   header.topo h1 { font-size: 1.4rem; }
   .card { padding: 16px; }
   .btn-row { flex-direction: column; }
