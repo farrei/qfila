@@ -296,6 +296,17 @@ if (btnVerPlanos) {
   btnVerPlanos.addEventListener("click", () => { setTimeout(preencherChaveManual, 0); });
 }
 preencherChaveManual();
+// Se o pagamento automático (Efí/Blaze) não está configurado, esconde
+// o botão automático e mostra o aviso — o dono usa o manual abaixo.
+(function () {
+  const urlAuto = (typeof URL_CRIAR_COBRANCA_PIX !== "undefined")
+    ? URL_CRIAR_COBRANCA_PIX : "";
+  const autoOff = $("pix-auto-off");
+  if ((!urlAuto || urlAuto.indexOf("COLE_AQUI") !== -1) && btnPagarPix) {
+    btnPagarPix.classList.add("hidden");
+    if (autoOff) autoOff.classList.remove("hidden");
+  }
+})();
 if (btnCopiarChaveManual) {
   btnCopiarChaveManual.addEventListener("click", async () => {
     const chave = (typeof PIX_CHAVE_MANUAL !== "undefined") ? PIX_CHAVE_MANUAL : "";
