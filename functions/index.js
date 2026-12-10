@@ -2,7 +2,7 @@
  *
  * FLUXO:
  * 1. O dono clica em "Pagar com Pix" no painel → o app chama
- *    criarCobrancaPix, que cria uma cobrança Pix de R$ 24,90 na
+ *    criarCobrancaPix, que cria uma cobrança Pix de R$ 30,00 na
  *    Efí e devolve o QR Code + código copia-e-cola. O txid da
  *    cobrança fica guardado no documento da loja
  *    (pagamentoPixTxid) até o pagamento confirmar.
@@ -44,7 +44,7 @@ const MS_POR_DIA = 24 * 60 * 60 * 1000;
 // A cobrança Pix expira em 1 hora (segundos).
 const EXPIRACAO_COBRANCA_SEGUNDOS = 3600;
 // Valor do Pro em reais (formato da Efí: string com 2 decimais).
-const VALOR_PRO = "24.90";
+const VALOR_PRO = "30.00";
 
 function baseApiEfi() {
   return (process.env.EFI_API_URL || "https://api.efipay.com.br").replace(/\/$/, "");
@@ -167,7 +167,7 @@ exports.criarCobrancaPix = functions.https.onRequest(async (req, res) => {
     const token = await tokenEfi();
     const txid = gerarTxid();
 
-    // Cria a cobrança Pix imediata de R$ 24,90, válida por 1 hora,
+    // Cria a cobrança Pix imediata de R$ 30,00, válida por 1 hora,
     // com o nosso txid (PUT /v2/cob/{txid}).
     const cob = await efiRequest("/v2/cob/" + txid, "PUT", {
       calendario: { expiracao: EXPIRACAO_COBRANCA_SEGUNDOS },

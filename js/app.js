@@ -173,7 +173,7 @@ function renderPlano() {
   }
 }
 // Pagar com Pix (Efí): chama a Cloud Function criarCobrancaPix, que
-// cria a cobrança de R$ 24,90 na Efí e devolve QR Code + copia-e-cola.
+// cria a cobrança de R$ 30,00 na Efí e devolve QR Code + copia-e-cola.
 let codigoPixAtual = "";
 if (btnVerPlanos) {
   btnVerPlanos.addEventListener("click", () => {
@@ -212,7 +212,7 @@ if (btnPagarPix) {
       if (!dados.qrcode || !dados.copiaECola) throw new Error("resposta incompleta");
       codigoPixAtual = dados.copiaECola;
       pixQrcode.src = dados.qrcode;
-      pixQrcode.alt = "QR Code Pix — pague R$ 24,90 para liberar o Pro por 30 dias";
+      pixQrcode.alt = "QR Code Pix — pague R$ 30,00 para liberar o Pro por 30 dias";
       pixCopiaCola.textContent = dados.copiaECola;
       pixArea.classList.remove("hidden");
       pixArea.scrollIntoView({ behavior: "smooth" });
@@ -220,7 +220,7 @@ if (btnPagarPix) {
       alert("Não foi possível gerar o Pix. Verifique a conexão e tente de novo.");
     } finally {
       btnPagarPix.disabled = false;
-      btnPagarPix.textContent = "Pagar com Pix — R$ 24,90";
+      btnPagarPix.textContent = "Pagar com Pix — R$ 30,00";
     }
   });
 }
@@ -324,7 +324,7 @@ if (btnEnviarComprovante) {
     if (!lojaAtual) { alert("Configure sua loja primeiro."); return; }
     const { nome, id } = dadosLojaTexto();
     const msg = "Olá! Sou dono da loja " + nome + " (ID: " + id + ") no QFila. "
-      + "Paguei o Pro de R$ 24,90 via Pix e estou enviando o comprovante.";
+      + "Paguei o Pro de R$ 30,00 via Pix e estou enviando o comprovante.";
     const canal = abrirContato("Comprovante Pix — QFila Pro — " + nome, msg);
     if (!canal) { alert("Contato do admin ainda não configurado."); return; }
     if (manualAviso) {
@@ -670,7 +670,7 @@ btnAdicionarManual.addEventListener("click", async () => {
   // Pro expirado conta como gratuito (proAtivo() exige expiração futura).
   if (!proAtivo() && clientesHoje() >= limiteGratis()) {
     alert("Limite do plano gratuito atingido (" + limiteGratis() +
-      " clientes por dia). Pague com Pix R$ 24,90 para liberar o Pro por 30 dias.");
+      " clientes por dia). Pague com Pix R$ 30,00 para liberar o Pro por 30 dias.");
     planosCard.classList.remove("hidden");
     planosCard.scrollIntoView({ behavior: "smooth" });
     return;

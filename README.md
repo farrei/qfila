@@ -55,7 +55,7 @@ lojas/{uid-do-dono}
 | Plano | Preço | O que inclui |
 |---|---|---|
 | **Grátis** | R$ 0 | 1 loja, até **10 clientes por dia** |
-| **Pro** | R$ 24,90 por **30 dias** | Clientes **ilimitados** por dia |
+| **Pro** | R$ 30,00 por **30 dias** | Clientes **ilimitados** por dia |
 
 O pagamento é **só Pix, via Efí** (antiga Gerencianet — Pix puro). Não há boleto ou cartão: o dono paga o Pix no app do banco dele e o Pro libera sozinho.
 
@@ -65,9 +65,9 @@ Toda loja nova nasce no plano Grátis. Quando o limite de 10 clientes por dia é
 
 ### Como o dono da loja paga (fluxo automático)
 
-1. No painel, ele abre **Seu plano → Ver planos** e clica em **Pagar com Pix — R$ 24,90**.
+1. No painel, ele abre **Seu plano → Ver planos** e clica em **Pagar com Pix — R$ 30,00**.
 2. O app gera o QR Code e o código copia-e-cola da cobrança Pix (válida por 1 hora).
-3. Ele escaneia o QR Code ou copia o código e paga R$ 24,90 no app do banco dele.
+3. Ele escaneia o QR Code ou copia o código e paga R$ 30,00 no app do banco dele.
 4. A Efí confirma o Pix e avisa o backend → o Pro libera **automaticamente por 30 dias**, sem ninguém mexer em nada. Para renovar, ele paga de novo quando vencer.
 
 ### Como ligar a cobrança (Rafael, dono do QFila)
