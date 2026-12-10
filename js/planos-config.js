@@ -18,12 +18,12 @@
  * 2. Implante as Cloud Functions (ver README, "Planos e pagamento")
  *    e configure o webhook na Efí apontando para a URL da função
  *    "efiWebhook", com o token EFI_WEBHOOK_TOKEN.
- * 3. Cole abaixo a URL da função "criarCobrancaPix" que o deploy
- *    mostrar, no lugar de COLE_AQUI_A_URL_DA_CLOUD_FUNCTION_criarCobrancaPix.
+ * 3. A URL do Worker que cria a cobrança Pix já está configurada
+ *    abaixo (https://qfila-pagamento.qfila.workers.dev/criar-cobranca).
  * 4. Suba este arquivo no GitHub (mesmo processo dos outros arquivos).
  *
- * Enquanto a URL estiver como COLE_AQUI_..., o botão de pagar
- * mostra um aviso e não gera QR Code.
+ * Se a URL estiver vazia, o botão de pagar mostra um aviso e não
+ * gera QR Code.
  */
 
 // Limite do plano gratuito: no máximo 10 clientes por dia por loja.
@@ -32,8 +32,8 @@ const LIMITE_GRATIS_DIA = 10;
 // Preço do Pro: R$ 30,00 por 30 dias (pagamento via Pix).
 const PRECO_PRO_MENSAL = "R$ 30,00/mês";
 
-// URL da Cloud Function que cria a cobrança Pix na Efí.
-const URL_CRIAR_COBRANCA_PIX = "COLE_AQUI_A_URL_DA_CLOUD_FUNCTION_criarCobrancaPix";
+// URL do Worker (Cloudflare) que cria a cobrança Pix na Efí.
+const URL_CRIAR_COBRANCA_PIX = "https://qfila-pagamento.qfila.workers.dev/criar-cobranca";
 
 // ---------- Pagamento MANUAL + contato com o admin (sem Blaze) ----------
 // Enquanto o projeto está no plano Spark (sem Cloud Functions), a
